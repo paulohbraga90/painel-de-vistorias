@@ -1,0 +1,910 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Painel de Vistorias</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600;700&display=swap">
+<style>
+.wrap{--ease:cubic-bezier(.23,1,.32,1);--acc:#E5202E;--ink:#15181B;--mut:#4B5259;--paper:#DADCD4;--blue:#1F3FA6;--err:#B3261E;--warn:#8A5A00;--ok:#14753F;--line:rgba(21,24,27,.16);--g1:rgba(255,255,255,.72);--g2:rgba(255,255,255,.42);--gb:rgba(255,255,255,.75);--gsh:rgba(21,24,27,.10);--f:rgba(255,255,255,.7);--fs:rgba(255,255,255,.5);--fh:#fff;--fb:rgba(21,24,27,.55);--inv:#15181B;--on-inv:#fff;--hard:#15181B;--ph:#5d646b;--opt:#fff;--popbg:#F6F7F3;--cl:#E8EAE6;--cv:#fff;--cs:light;--tex:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3E%3Crect x='4' y='6' width='12' height='4' rx='2' transform='rotate(45 10 8)' fill='%2315181B' fill-opacity='.055'/%3E%3Crect x='16' y='22' width='12' height='4' rx='2' transform='rotate(-45 22 24)' fill='%2315181B' fill-opacity='.055'/%3E%3C/svg%3E");--gflat:rgba(255,255,255,.8)}
+.wrap.dark{--ink:#ECEEEA;--mut:#A9B0B8;--paper:#15181B;--blue:#8FA8FF;--err:#FF8A80;--warn:#F0B94A;--ok:#5FD08A;--line:rgba(255,255,255,.14);--g1:rgba(255,255,255,.09);--g2:rgba(255,255,255,.03);--gb:rgba(255,255,255,.16);--gsh:rgba(0,0,0,.35);--f:rgba(255,255,255,.07);--fs:rgba(255,255,255,.06);--fh:rgba(255,255,255,.14);--fb:rgba(255,255,255,.40);--inv:#ECEEEA;--on-inv:#15181B;--hard:#000;--ph:#A0A8B0;--opt:#1E2328;--popbg:#1E2328;--cl:#15181B;--cv:#15181B;--cs:dark;--tex:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3E%3Crect x='4' y='6' width='12' height='4' rx='2' transform='rotate(45 10 8)' fill='%23FFFFFF' fill-opacity='.045'/%3E%3Crect x='16' y='22' width='12' height='4' rx='2' transform='rotate(-45 22 24)' fill='%23FFFFFF' fill-opacity='.045'/%3E%3C/svg%3E");--gflat:rgba(30,34,38,.9)}
+*{box-sizing:border-box}
+body{margin:0;background:#DADCD4}
+.wrap{min-height:100vh;background-color:var(--paper);background-image:var(--tex);color:var(--ink);font-family:Barlow,system-ui,sans-serif;font-size:15px;position:relative;overflow:hidden}
+.page{position:relative;max-width:1320px;margin:0 auto;padding:44px 24px 64px;display:flex;flex-direction:column;gap:28px}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.anim{opacity:1}
+.head.anim{opacity:0;animation:rise 320ms var(--ease) forwards}
+.glass{background:linear-gradient(135deg,var(--g1),var(--g2));-webkit-backdrop-filter:blur(16px) saturate(140%);backdrop-filter:blur(16px) saturate(140%);border:1px solid var(--gb);box-shadow:0 1px 0 var(--gsh),0 12px 32px var(--gsh)}
+section.glass{border-radius:12px}
+h1{margin:0;font-family:'Barlow Condensed',sans-serif;font-size:clamp(44px,6vw,72px);font-weight:700;line-height:.95;letter-spacing:-.01em}
+h2{margin:0;font-family:'Barlow Condensed',sans-serif;font-size:30px;font-weight:600}
+.sub{font-size:17px;color:var(--mut)}
+.head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px}
+.head>div:first-child{display:flex;flex-direction:column;gap:6px}
+.hrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.today{font-size:14px;border:1px solid var(--fb);border-radius:8px;padding:11px 14px;background:var(--fs)}
+.banner{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:12px 18px;border-radius:10px;border:1.5px solid var(--warn);background:var(--fs);font-weight:500}
+.navtabs{display:flex;gap:28px;border-bottom:1px solid var(--line)}
+.tab{height:48px;padding:0;font-size:18px;font-weight:600;background:transparent;border:0;border-bottom:4px solid transparent;color:var(--mut);margin-bottom:-1px;cursor:pointer;font-family:inherit}
+.tab.on{border-bottom-color:var(--ink);color:var(--ink)}
+.kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+@media (max-width:860px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.card{display:flex;flex-direction:column;justify-content:space-between;gap:14px;min-height:104px;padding:14px 16px;border-radius:10px;cursor:pointer;font-family:Barlow,system-ui,sans-serif;text-align:left;color:var(--ink);transition:transform 160ms var(--ease),background 160ms var(--ease),border-color 160ms var(--ease)}
+.card .lab{font-size:15px;font-weight:500;color:var(--mut);display:flex;align-items:center;gap:8px}
+.card.zero .val{opacity:.5}
+.card .val{font-family:'Barlow Condensed',sans-serif;font-weight:600;font-size:56px;line-height:.85;color:var(--ink)}
+.card[aria-pressed="true"]{background:var(--inv);border-color:var(--inv)}
+.card[aria-pressed="true"] .lab{color:var(--cl)}
+.card[aria-pressed="true"] .val{color:var(--cv)}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;flex:none}
+.cols{display:grid;grid-template-columns:minmax(150px,1.4fr) 140px 150px 140px 170px minmax(120px,1.1fr) 190px 50px;gap:16px;align-items:center;min-width:1120px}
+.ocols{display:grid;grid-template-columns:1.6fr 1.1fr 1.2fr 1.2fr .8fr 50px;gap:16px;align-items:center;min-width:860px}
+.cols.tr{content-visibility:auto;contain-intrinsic-size:auto 96px}
+.ocols.tr{content-visibility:auto;contain-intrinsic-size:auto 70px}
+.oscroll{max-height:460px;overflow:auto}
+.oscroll .th{position:sticky;top:0;z-index:2;background:var(--popbg)}
+.tot{display:flex;align-items:baseline;gap:10px;margin-top:6px}
+.tot .val{font-family:'Barlow Condensed',sans-serif;font-weight:600;font-size:48px;line-height:1}
+.tot .tl{font-size:17px;color:var(--mut)}
+.more{padding:14px 24px;border-top:1px solid var(--line);font-size:14px;color:var(--mut)}
+.dlg-bg{position:fixed;top:0;right:0;bottom:0;left:0;background:rgba(0,0,0,.45);z-index:40}
+.dlg{position:fixed;z-index:41;top:50%;left:50%;transform:translate(-50%,-50%);width:min(540px,92vw);max-height:86vh;overflow:auto;padding:24px;border-radius:14px;background:var(--popbg);border:1px solid var(--fb);box-shadow:0 24px 64px rgba(0,0,0,.4);display:flex;flex-direction:column;gap:14px}
+.swatches{border:0;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:10px}
+.swatches legend{padding:0;margin-bottom:8px;font-size:14px;font-weight:500;color:var(--mut)}
+.sw{position:relative;display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px 0 10px;border:1px solid var(--line);border-radius:999px;cursor:pointer;font-size:14px}
+.sw input{position:absolute;opacity:0;width:1px;height:1px}
+.sw i{width:18px;height:18px;border-radius:50%;flex:none}
+.sw:has(input:checked){border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+.sw input:focus-visible + i{outline:3px solid var(--blue);outline-offset:2px}
+.th{padding:14px 24px;font-size:14px;color:var(--mut);font-weight:600}
+.tr{padding:14px 24px;border-top:1px solid var(--line)}
+.c1{display:flex;flex-direction:column;gap:6px;min-width:0}
+.c1 .nm{font-weight:600;font-size:16px}
+.tag{align-self:flex-start;font-size:12px;font-weight:600;padding:2px 8px;border-radius:4px;border:1px solid var(--ink)}
+.tag.a{background:var(--inv);color:var(--on-inv);border-color:var(--inv)}
+.stack{display:flex;flex-direction:column;gap:4px}
+.rel{font-size:13px;color:var(--mut);display:flex;align-items:center;gap:6px}
+.late-dot{width:8px;height:8px;border-radius:50%;background:var(--err);flex:none}
+.plate{display:inline-flex;flex-direction:column;align-self:flex-start;width:112px;background:#fff;border:1.5px solid #15181B;border-radius:5px;overflow:hidden;box-shadow:0 1px 0 rgba(21,24,27,.3)}
+.plate i{display:block;height:7px;background:#1F3FA6}
+.plate b{font-family:'Barlow Condensed',sans-serif;font-weight:600;font-size:22px;letter-spacing:.1em;text-align:center;line-height:1.15;padding:1px 4px 2px;color:#15181B}
+.btn{height:44px;padding:0 20px;border-radius:8px;font-family:Barlow,sans-serif;font-size:15px;font-weight:600;cursor:pointer;transition:transform 120ms var(--ease),box-shadow 120ms var(--ease),background-color 120ms var(--ease);color:var(--ink)}
+.btn1{background:var(--acc);color:#fff;border:1.5px solid var(--hard);box-shadow:3px 3px 0 var(--hard)}
+.btn2{background:var(--fs);border:1px solid var(--fb)}
+.btn2:disabled{cursor:not-allowed;opacity:.4}
+.ghost{height:44px;padding:0 14px;border-radius:8px;border:1px solid var(--fb);background:var(--fs);color:var(--ink);font-family:Barlow,sans-serif;font-size:14px;font-weight:600;cursor:pointer}
+.fld{width:100%;height:44px;border-radius:8px;border:1px solid var(--fb);background:var(--f);color:var(--ink);font-family:Barlow,sans-serif;font-size:15px;padding:0 14px;color-scheme:var(--cs)}
+.fld::placeholder{color:var(--ph)}
+.fld option{background:var(--opt);color:var(--ink)}
+.lbl{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:500;color:var(--mut);min-width:0}
+.dfld{width:100%;height:44px;border-radius:6px 6px 0 0;border:0;border-bottom:1px dotted var(--fb);background:transparent;color:var(--ink);font-family:Barlow,sans-serif;font-size:14px;padding:0 4px;cursor:pointer;color-scheme:var(--cs)}
+.ofcell{position:relative;display:block;min-height:44px;border-radius:8px;cursor:pointer}
+.oft{display:block;padding:11px 4px;font-size:15px;line-height:1.25;overflow-wrap:anywhere;border-radius:8px;text-decoration:underline dotted;text-decoration-color:var(--fb);text-underline-offset:5px}
+.ofsel{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%;opacity:0;cursor:pointer;color-scheme:var(--cs)}
+.ofsel option{background:var(--opt);color:var(--ink)}
+.ofcell:focus-within{outline:3px solid var(--blue);outline-offset:2px}
+.mitem{display:flex;align-items:center;width:100%;min-height:44px;padding:0 12px;border:0;border-radius:8px;background:transparent;color:var(--ink);font:inherit;font-size:15px;text-align:left;cursor:pointer}
+.pop.r{left:auto;right:0}
+.sel{width:100%;height:44px;border-radius:8px;padding:0 12px;font-family:Barlow,sans-serif;font-size:15px;font-weight:600;color-scheme:var(--cs);cursor:pointer}
+.opt{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 12px;border-radius:8px;cursor:pointer;font-size:15px}
+.hc{display:grid;grid-template-columns:minmax(110px,240px) 1fr;column-gap:14px;row-gap:4px;padding-top:4px}
+.hcs{max-height:520px;overflow-y:auto;padding-right:8px}
+.hl{display:flex;align-items:center;min-height:32px;font-size:15px;line-height:1.25;overflow-wrap:anywhere}
+.hb{position:relative;display:flex;align-items:center;min-height:32px;margin-right:44px}
+.hbar{height:20px;background:var(--inv);border-radius:0 6px 6px 0;min-width:2px}
+.hv{position:absolute;top:50%;transform:translateY(-50%);left:calc(var(--w) + 8px);font-family:'Barlow Condensed',sans-serif;font-weight:600;font-size:20px;line-height:1}
+.hgl{grid-column:2;position:relative;margin-right:44px;border-left:1.5px solid var(--ink);pointer-events:none}
+.hgl i{position:absolute;top:0;bottom:0;width:1px;background:var(--line)}
+.ht{grid-column:2;position:relative;height:22px;margin-right:44px}
+.ht span{position:absolute;top:0;transform:translateX(-50%);font-size:13px;color:var(--mut)}
+.hbtn{display:flex;align-items:center;gap:6px;min-height:44px;min-width:44px;padding:0;background:none;border:0;font-family:inherit;font-size:14px;font-weight:600;color:var(--mut);cursor:pointer;text-align:left}
+.opt input{width:20px;height:20px;margin:0;accent-color:var(--inv)}
+.pop{position:absolute;top:calc(100% + 8px);left:0;z-index:30;min-width:290px;max-height:440px;overflow:auto;padding:8px;border-radius:12px;background:var(--popbg);border:1px solid var(--fb);box-shadow:0 16px 40px var(--gsh)}
+.seg{display:flex;gap:4px;background:var(--fs);border:1px solid var(--line);border-radius:10px;padding:2px}
+.seg button{height:44px;padding:0 14px;border-radius:7px;font-size:14px;font-weight:600;border:0;background:transparent;color:var(--ink);cursor:pointer;font-family:inherit}
+.seg button.on{background:var(--inv);color:var(--on-inv)}
+.toolbar{padding:20px 24px;display:flex;flex-wrap:wrap;gap:14px;align-items:center;border-bottom:1px solid var(--line)}
+.formgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px}
+.del{position:absolute;right:0;top:3px;width:44px;height:44px;border-radius:50%;background-color:rgb(20,20,20);border:1px solid var(--fb);display:flex;align-items:center;justify-content:center;box-shadow:0 0 20px rgba(0,0,0,.164);cursor:pointer;transition:background-color 160ms var(--ease),transform 160ms var(--ease)}
+.del svg{width:14px;transition:transform 160ms var(--ease)}
+.del svg path{fill:#fff}
+.del svg.chk{width:18px}
+.del svg.chk path{fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.del:not(.armed) svg.chk,.del.armed svg:not(.chk){display:none}
+.del:disabled{opacity:.35;cursor:not-allowed}
+.empty{padding:48px 24px;text-align:center;color:var(--mut);font-size:16px;border-top:1px solid var(--line)}
+.err{font-size:15px;color:var(--err);font-weight:500}
+.warn{font-size:15px;color:var(--warn);font-weight:500}
+.note{font-size:13px;color:var(--mut)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.ghost,.mitem,.hbtn,.tab,.seg button{transition:transform 120ms var(--ease),background-color 120ms var(--ease),color 120ms var(--ease)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.mainc{display:flex;flex-direction:column;gap:28px}
+[role=cell],[role=columnheader]{min-width:0}
+.glass.nb{-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--gflat)}
+.wrap ::selection{background:var(--acc);color:#fff}
+.val,.tot .val,.hv,.dfld,.cols,.ocols{font-variant-numeric:tabular-nums}
+.oscroll,.hcs,.dlg,.pop{scrollbar-color:var(--fb) transparent}
+@media (hover:hover) and (pointer:fine){
+.card:hover{border-color:var(--ink)}
+.row:hover{background:var(--fs)}
+.btn1:hover{transform:translate(1px,1px);box-shadow:2px 2px 0 var(--hard)}
+.btn2:hover:not(:disabled){background:var(--fh)}
+.ghost:hover{background:var(--fh)}
+.dfld:hover,.ofcell:hover .oft{background:var(--fs)}
+.mitem:hover{background:var(--fh)}
+.opt:hover{background:var(--fh)}
+.hbtn:hover{color:var(--ink)}
+.del:hover:not(:disabled){background-color:rgb(255,69,69);transform:scale(1.08)}
+.del:hover:not(:disabled) svg{transform:scale(1.15)}
+}
+.del.armed{background-color:rgb(255,69,69);transform:scale(1.08)}
+.card:active{transform:scale(.98)}
+.btn1:active{transform:translate(3px,3px);box-shadow:0 0 0 var(--hard)}
+.btn2:active:not(:disabled),.ghost:active,.seg button:active,.mitem:active{transform:scale(.97)}
+.del:active:not(:disabled){transform:scale(.94)}
+@keyframes fade-in{from{opacity:0}to{opacity:1}}
+@keyframes pop-in{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
+@keyframes dlg-in{from{opacity:0;transform:translate(-50%,-50%) scale(.96)}to{opacity:1;transform:translate(-50%,-50%)}}
+.pop.enter{animation:pop-in 150ms var(--ease);transform-origin:top left}
+.pop.r.enter{transform-origin:top right}
+.dlg-bg.enter{animation:fade-in 180ms var(--ease)}
+.dlg.enter{animation:dlg-in 200ms var(--ease)}
+/* vistorias: abaixo de 1100px a tabela (precisa de ~1170px) vira cartões */
+@media (max-width:1100px){
+.cols{min-width:0;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 14px}
+.cols.th{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;padding:0;border:0}
+.cols.tr{position:relative;padding:14px 16px;contain-intrinsic-size:auto 210px}
+.cols.tr>[role=cell]::before{content:attr(data-label);display:block;font-size:12px;color:var(--mut);margin-bottom:2px}
+.cols.tr>[data-label=""]::before{display:none}
+.cols.tr>[role=cell]:nth-child(1){grid-column:1/-1;padding-right:56px}
+.cols.tr>[role=cell]:nth-child(6),.cols.tr>[role=cell]:nth-child(7){grid-column:span 2}
+.cols.tr>[role=cell]:last-child{position:absolute;top:10px;right:12px}
+}
+/* oficinas: abaixo de 760px (a tabela precisa de ~910px) */
+@media (max-width:760px){
+.ocols{min-width:0;grid-template-columns:1fr 1fr;gap:10px 14px}
+.ocols.th,.oscroll .th{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;padding:0;border:0}
+.ocols.tr{position:relative;padding:14px 16px;contain-intrinsic-size:auto 200px}
+.ocols.tr>[role=cell]::before{content:attr(data-label);display:block;font-size:12px;color:var(--mut);margin-bottom:2px}
+.ocols.tr>[data-label=""]::before{display:none}
+.ocols.tr>[role=cell]:nth-child(1){grid-column:1/-1;padding-right:56px}
+.ocols.tr>[role=cell]:last-child{position:absolute;top:10px;right:12px}
+}
+@media (max-width:560px){
+.cols{grid-template-columns:1fr 1fr}
+.cols.tr{contain-intrinsic-size:auto 392px}
+.cols.tr>[role=cell]:nth-child(6),.cols.tr>[role=cell]:nth-child(7){grid-column:1/-1}
+.toolbar{padding:14px 16px;gap:10px}
+.toolbar>*{flex:1 1 140px}
+.toolbar>input{flex:1 1 100%!important}
+.toolbar>.seg{flex:0 1 auto}
+.seg button{padding:0 10px}
+[data-act="dir"]{min-width:0!important;padding:0 12px!important}
+.card{min-height:76px;padding:10px 12px;gap:6px}
+.card .val{font-size:40px}
+}
+@media (prefers-reduced-motion:reduce){.head.anim{animation:none;opacity:1}.pop.enter,.dlg.enter,.dlg-bg.enter{animation-name:fade-in}}
+</style>
+</head>
+<body>
+<div id="live" class="sr" role="status" aria-live="polite" aria-atomic="true"></div>
+<div id="app" class="wrap"></div>
+<script type="application/json" id="seed">{"rows":[{"id":"p1","nome":"Ana Exemplo","tipo":"Terceiro","vistoria":"2026-12-01","prazo":"2026-12-11","regulada":"","veiculo":"MODELO FICTÍCIO SEDAN 1.6","placa":"AAA-0A01","ofId":"o1","status":"ag-vistoria"},{"id":"p2","nome":"Bruno Modelo","tipo":"Associado","vistoria":"2026-12-02","prazo":"2026-12-12","regulada":"","veiculo":"MODELO FICTÍCIO HATCH 1.0","placa":"AAA-0A02","ofId":"o2","status":"montar-orcamento"},{"id":"p3","nome":"Carla Teste","tipo":"Associado","vistoria":"2026-12-03","prazo":"2026-12-13","regulada":"","veiculo":"MODELO FICTÍCIO SUV 2.0","placa":"AAA-0A03","ofId":"o3","status":"orcamento-enviado"},{"id":"p4","nome":"Diego Fictício","tipo":"Associado","vistoria":"2026-12-04","prazo":"2026-12-14","regulada":"","veiculo":"MODELO FICTÍCIO PICAPE 2.8","placa":"AAA-0A04","ofId":"o4","status":"montar-negativa"},{"id":"p5","nome":"Elisa Amostra","tipo":"Terceiro","vistoria":"2026-12-05","prazo":"2026-12-15","regulada":"","veiculo":"MODELO FICTÍCIO MOTO 160","placa":"AAA-0A05","ofId":"o5","status":"concluido"},{"id":"p6","nome":"Fábio Exemplo","tipo":"Associado","vistoria":"2026-12-06","prazo":"2026-12-16","regulada":"","veiculo":"MODELO FICTÍCIO SEDAN 1.6","placa":"AAA-0A06","ofId":"o6","status":"ag-vistoria"},{"id":"p7","nome":"Gabriela Modelo","tipo":"Associado","vistoria":"2026-12-07","prazo":"2026-12-17","regulada":"","veiculo":"MODELO FICTÍCIO HATCH 1.0","placa":"AAA-0A07","ofId":"o7","status":"montar-orcamento"},{"id":"p8","nome":"Heitor Teste","tipo":"Associado","vistoria":"2026-12-08","prazo":"2026-12-18","regulada":"","veiculo":"MODELO FICTÍCIO SUV 2.0","placa":"AAA-0A08","ofId":"o8","status":"orcamento-enviado"},{"id":"p9","nome":"Iara Fictício","tipo":"Terceiro","vistoria":"2026-12-09","prazo":"2026-12-19","regulada":"","veiculo":"MODELO FICTÍCIO PICAPE 2.8","placa":"AAA-0A09","ofId":"o1","status":"montar-negativa"},{"id":"p10","nome":"João Amostra","tipo":"Associado","vistoria":"2026-12-10","prazo":"2026-12-20","regulada":"","veiculo":"MODELO FICTÍCIO MOTO 160","placa":"AAA-0A10","ofId":"o2","status":"concluido"},{"id":"p11","nome":"Karina Exemplo","tipo":"Associado","vistoria":"2026-12-11","prazo":"2026-12-21","regulada":"","veiculo":"MODELO FICTÍCIO SEDAN 1.6","placa":"AAA-0A11","ofId":"o3","status":"ag-vistoria"},{"id":"p12","nome":"Lucas Modelo","tipo":"Associado","vistoria":"2026-12-12","prazo":"2026-12-22","regulada":"","veiculo":"MODELO FICTÍCIO HATCH 1.0","placa":"AAA-0A12","ofId":"o4","status":"montar-orcamento"},{"id":"p13","nome":"Ana Teste","tipo":"Terceiro","vistoria":"2026-12-13","prazo":"2026-12-23","regulada":"","veiculo":"MODELO FICTÍCIO SUV 2.0","placa":"AAA-0A13","ofId":"o5","status":"orcamento-enviado"},{"id":"p14","nome":"Bruno Fictício","tipo":"Associado","vistoria":"2026-12-14","prazo":"2026-12-24","regulada":"","veiculo":"MODELO FICTÍCIO PICAPE 2.8","placa":"AAA-0A14","ofId":"o6","status":"montar-negativa"},{"id":"p15","nome":"Carla Amostra","tipo":"Associado","vistoria":"2026-12-15","prazo":"2026-12-25","regulada":"","veiculo":"MODELO FICTÍCIO MOTO 160","placa":"AAA-0A15","ofId":"o7","status":"concluido"},{"id":"p16","nome":"Diego Exemplo","tipo":"Associado","vistoria":"2026-12-16","prazo":"2026-12-26","regulada":"","veiculo":"MODELO FICTÍCIO SEDAN 1.6","placa":"AAA-0A16","ofId":"o8","status":"ag-vistoria"},{"id":"p17","nome":"Elisa Modelo","tipo":"Terceiro","vistoria":"2026-12-17","prazo":"2026-12-27","regulada":"","veiculo":"MODELO FICTÍCIO HATCH 1.0","placa":"AAA-0A17","ofId":"o1","status":"montar-orcamento"},{"id":"p18","nome":"Fábio Teste","tipo":"Associado","vistoria":"2026-12-18","prazo":"2026-12-28","regulada":"","veiculo":"MODELO FICTÍCIO SUV 2.0","placa":"AAA-0A18","ofId":"o2","status":"orcamento-enviado"},{"id":"p19","nome":"Gabriela Fictício","tipo":"Associado","vistoria":"2026-12-19","prazo":"2026-12-29","regulada":"","veiculo":"MODELO FICTÍCIO PICAPE 2.8","placa":"AAA-0A19","ofId":"o3","status":"montar-negativa"},{"id":"p20","nome":"Heitor Amostra","tipo":"Associado","vistoria":"2026-12-20","prazo":"2026-12-30","regulada":"","veiculo":"MODELO FICTÍCIO MOTO 160","placa":"AAA-0A20","ofId":"o4","status":"concluido"},{"id":"p21","nome":"Iara Exemplo","tipo":"Terceiro","vistoria":"2026-12-01","prazo":"2026-12-31","regulada":"","veiculo":"MODELO FICTÍCIO SEDAN 1.6","placa":"AAA-0A21","ofId":"o5","status":"ag-vistoria"},{"id":"p22","nome":"João Modelo","tipo":"Associado","vistoria":"2026-12-02","prazo":"2027-01-01","regulada":"","veiculo":"MODELO FICTÍCIO HATCH 1.0","placa":"AAA-0A22","ofId":"o6","status":"montar-orcamento"},{"id":"p23","nome":"Karina Teste","tipo":"Associado","vistoria":"2026-12-03","prazo":"2027-01-02","regulada":"","veiculo":"MODELO FICTÍCIO SUV 2.0","placa":"AAA-0A23","ofId":"o7","status":"orcamento-enviado"},{"id":"p24","nome":"Lucas Fictício","tipo":"Associado","vistoria":"2026-12-04","prazo":"2027-01-03","regulada":"","veiculo":"MODELO FICTÍCIO PICAPE 2.8","placa":"AAA-0A24","ofId":"o8","status":"montar-negativa"},{"id":"p25","nome":"Ana Amostra","tipo":"Terceiro","vistoria":"2026-12-05","prazo":"2027-01-04","regulada":"","veiculo":"MODELO FICTÍCIO MOTO 160","placa":"AAA-0A25","ofId":"o1","status":"concluido"},{"id":"p26","nome":"Bruno Exemplo","tipo":"Associado","vistoria":"2026-12-06","prazo":"2027-01-05","regulada":"","veiculo":"MODELO FICTÍCIO SEDAN 1.6","placa":"AAA-0A26","ofId":"o2","status":"ag-vistoria"},{"id":"p27","nome":"Carla Modelo","tipo":"Associado","vistoria":"2026-12-07","prazo":"2027-01-06","regulada":"","veiculo":"MODELO FICTÍCIO HATCH 1.0","placa":"AAA-0A27","ofId":"o3","status":"montar-orcamento"},{"id":"p28","nome":"Diego Teste","tipo":"Associado","vistoria":"2026-12-08","prazo":"2027-01-07","regulada":"","veiculo":"MODELO FICTÍCIO SUV 2.0","placa":"AAA-0A28","ofId":"o4","status":"orcamento-enviado"},{"id":"p29","nome":"Elisa Fictício","tipo":"Terceiro","vistoria":"2026-12-09","prazo":"2027-01-08","regulada":"","veiculo":"MODELO FICTÍCIO PICAPE 2.8","placa":"AAA-0A29","ofId":"o5","status":"montar-negativa"},{"id":"p30","nome":"Fábio Amostra","tipo":"Associado","vistoria":"2026-12-10","prazo":"2027-01-09","regulada":"","veiculo":"MODELO FICTÍCIO MOTO 160","placa":"AAA-0A30","ofId":"o6","status":"concluido"},{"id":"p31","nome":"Gabriela Exemplo","tipo":"Associado","vistoria":"2026-12-11","prazo":"2026-12-11","regulada":"","veiculo":"MODELO FICTÍCIO SEDAN 1.6","placa":"AAA-0A31","ofId":"o7","status":"ag-vistoria"},{"id":"p32","nome":"Heitor Modelo","tipo":"Associado","vistoria":"2026-12-12","prazo":"2026-12-12","regulada":"","veiculo":"MODELO FICTÍCIO HATCH 1.0","placa":"AAA-0A32","ofId":"o8","status":"montar-orcamento"},{"id":"p33","nome":"Iara Teste","tipo":"Terceiro","vistoria":"2026-12-13","prazo":"2026-12-13","regulada":"","veiculo":"MODELO FICTÍCIO SUV 2.0","placa":"AAA-0A33","ofId":"o1","status":"orcamento-enviado"},{"id":"p34","nome":"João Fictício","tipo":"Associado","vistoria":"2026-12-14","prazo":"2026-12-14","regulada":"","veiculo":"MODELO FICTÍCIO PICAPE 2.8","placa":"AAA-0A34","ofId":"o2","status":"montar-negativa"},{"id":"p35","nome":"Karina Amostra","tipo":"Associado","vistoria":"2026-12-15","prazo":"2026-12-15","regulada":"","veiculo":"MODELO FICTÍCIO MOTO 160","placa":"AAA-0A35","ofId":"o3","status":"concluido"},{"id":"p36","nome":"Lucas Exemplo","tipo":"Associado","vistoria":"2026-12-16","prazo":"2026-12-16","regulada":"","veiculo":"MODELO FICTÍCIO SEDAN 1.6","placa":"AAA-0A36","ofId":"o4","status":"ag-vistoria"},{"id":"p37","nome":"Ana Modelo","tipo":"Terceiro","vistoria":"2026-12-17","prazo":"2026-12-17","regulada":"","veiculo":"MODELO FICTÍCIO HATCH 1.0","placa":"AAA-0A37","ofId":"o5","status":"montar-orcamento"},{"id":"p38","nome":"Bruno Teste","tipo":"Associado","vistoria":"2026-12-18","prazo":"2026-12-18","regulada":"","veiculo":"MODELO FICTÍCIO SUV 2.0","placa":"AAA-0A38","ofId":"o6","status":"orcamento-enviado"},{"id":"p39","nome":"Carla Fictício","tipo":"Associado","vistoria":"2026-12-19","prazo":"2026-12-19","regulada":"","veiculo":"MODELO FICTÍCIO PICAPE 2.8","placa":"AAA-0A39","ofId":"o7","status":"montar-negativa"},{"id":"p40","nome":"Diego Amostra","tipo":"Associado","vistoria":"2026-12-20","prazo":"2026-12-20","regulada":"","veiculo":"MODELO FICTÍCIO MOTO 160","placa":"AAA-0A40","ofId":"o8","status":"concluido"},{"id":"p41","nome":"Elisa Exemplo","tipo":"Terceiro","vistoria":"2026-12-01","prazo":"2026-12-21","regulada":"","veiculo":"MODELO FICTÍCIO SEDAN 1.6","placa":"AAA-0A41","ofId":"o1","status":"ag-vistoria"},{"id":"p42","nome":"Fábio Modelo","tipo":"Associado","vistoria":"2026-12-02","prazo":"2026-12-22","regulada":"","veiculo":"MODELO FICTÍCIO HATCH 1.0","placa":"AAA-0A42","ofId":"o2","status":"montar-orcamento"},{"id":"p43","nome":"Gabriela Teste","tipo":"Associado","vistoria":"2026-12-03","prazo":"2026-12-23","regulada":"","veiculo":"MODELO FICTÍCIO SUV 2.0","placa":"AAA-0A43","ofId":"o3","status":"orcamento-enviado"},{"id":"p44","nome":"Heitor Fictício","tipo":"Associado","vistoria":"2026-12-04","prazo":"2026-12-24","regulada":"","veiculo":"MODELO FICTÍCIO PICAPE 2.8","placa":"AAA-0A44","ofId":"o4","status":"montar-negativa"},{"id":"p45","nome":"Iara Amostra","tipo":"Terceiro","vistoria":"2026-12-05","prazo":"2026-12-25","regulada":"","veiculo":"MODELO FICTÍCIO MOTO 160","placa":"AAA-0A45","ofId":"o5","status":"concluido"},{"id":"p46","nome":"João Exemplo","tipo":"Associado","vistoria":"2026-12-06","prazo":"2026-12-26","regulada":"","veiculo":"MODELO FICTÍCIO SEDAN 1.6","placa":"AAA-0A46","ofId":"o6","status":"ag-vistoria"},{"id":"p47","nome":"Karina Modelo","tipo":"Associado","vistoria":"2026-12-07","prazo":"2026-12-27","regulada":"","veiculo":"MODELO FICTÍCIO HATCH 1.0","placa":"AAA-0A47","ofId":"o7","status":"montar-orcamento"},{"id":"p48","nome":"Lucas Teste","tipo":"Associado","vistoria":"2026-12-08","prazo":"2026-12-28","regulada":"","veiculo":"MODELO FICTÍCIO SUV 2.0","placa":"AAA-0A48","ofId":"o8","status":"orcamento-enviado"},{"id":"p49","nome":"Ana Fictício","tipo":"Terceiro","vistoria":"2026-12-09","prazo":"2026-12-29","regulada":"","veiculo":"MODELO FICTÍCIO PICAPE 2.8","placa":"AAA-0A49","ofId":"o1","status":"montar-negativa"},{"id":"p50","nome":"Bruno Amostra","tipo":"Associado","vistoria":"2026-12-10","prazo":"2026-12-30","regulada":"","veiculo":"MODELO FICTÍCIO MOTO 160","placa":"AAA-0A50","ofId":"o2","status":"concluido"},{"id":"p51","nome":"Carla Exemplo","tipo":"Associado","vistoria":"2026-12-11","prazo":"2026-12-31","regulada":"","veiculo":"MODELO FICTÍCIO SEDAN 1.6","placa":"AAA-0A51","ofId":"o3","status":"ag-vistoria"},{"id":"p52","nome":"Diego Modelo","tipo":"Associado","vistoria":"2026-12-12","prazo":"2027-01-01","regulada":"","veiculo":"MODELO FICTÍCIO HATCH 1.0","placa":"AAA-0A52","ofId":"o4","status":"montar-orcamento"},{"id":"p53","nome":"Elisa Teste","tipo":"Terceiro","vistoria":"2026-12-13","prazo":"2027-01-02","regulada":"","veiculo":"MODELO FICTÍCIO SUV 2.0","placa":"AAA-0A53","ofId":"o5","status":"orcamento-enviado"},{"id":"p54","nome":"Fábio Fictício","tipo":"Associado","vistoria":"2026-12-14","prazo":"2027-01-03","regulada":"","veiculo":"MODELO FICTÍCIO PICAPE 2.8","placa":"AAA-0A54","ofId":"o6","status":"montar-negativa"},{"id":"p55","nome":"Gabriela Amostra","tipo":"Associado","vistoria":"2026-12-15","prazo":"2027-01-04","regulada":"","veiculo":"MODELO FICTÍCIO MOTO 160","placa":"AAA-0A55","ofId":"o7","status":"concluido"},{"id":"p56","nome":"Heitor Exemplo","tipo":"Associado","vistoria":"2026-12-16","prazo":"2027-01-05","regulada":"","veiculo":"MODELO FICTÍCIO SEDAN 1.6","placa":"AAA-0A56","ofId":"o8","status":"ag-vistoria"},{"id":"p57","nome":"Iara Modelo","tipo":"Terceiro","vistoria":"2026-12-17","prazo":"2027-01-06","regulada":"","veiculo":"MODELO FICTÍCIO HATCH 1.0","placa":"AAA-0A57","ofId":"o1","status":"montar-orcamento"},{"id":"p58","nome":"João Teste","tipo":"Associado","vistoria":"2026-12-18","prazo":"2027-01-07","regulada":"","veiculo":"MODELO FICTÍCIO SUV 2.0","placa":"AAA-0A58","ofId":"o2","status":"orcamento-enviado"},{"id":"p59","nome":"Karina Fictício","tipo":"Associado","vistoria":"2026-12-19","prazo":"2027-01-08","regulada":"","veiculo":"MODELO FICTÍCIO PICAPE 2.8","placa":"AAA-0A59","ofId":"o3","status":"montar-negativa"},{"id":"p60","nome":"Lucas Amostra","tipo":"Associado","vistoria":"2026-12-20","prazo":"2027-01-09","regulada":"","veiculo":"MODELO FICTÍCIO MOTO 160","placa":"AAA-0A60","ofId":"o4","status":"concluido"}],"ofs":[{"id":"o1","nome":"Oficina Exemplo A","cidade":"Cidade Exemplo","telefone":"(11) 5555-0000"},{"id":"o2","nome":"Oficina Exemplo B","cidade":"Cidade Exemplo","telefone":"(11) 5555-0001"},{"id":"o3","nome":"Oficina Exemplo C","cidade":"Cidade Exemplo","telefone":"(11) 5555-0002"},{"id":"o4","nome":"Oficina Exemplo D","cidade":"Cidade Exemplo","telefone":"(11) 5555-0003"},{"id":"o5","nome":"Oficina Exemplo E","cidade":"Cidade Exemplo","telefone":"(11) 5555-0004"},{"id":"o6","nome":"Oficina Exemplo F","cidade":"Cidade Exemplo","telefone":"(11) 5555-0005"},{"id":"o7","nome":"Oficina Exemplo G","cidade":"Cidade Exemplo","telefone":"(11) 5555-0006"},{"id":"o8","nome":"Oficina Exemplo H","cidade":"Cidade Exemplo","telefone":"(11) 5555-0007"}]}</script>
+<script>
+(function () {
+  'use strict';
+  var KEY = 'demo-vistorias-v1', KT = 'painel-tema', KF = 'demo-vistorias-pendente', KB = 'demo-vistorias-backup';
+  var $app = document.getElementById('app');
+
+  // [chave, rótulo, cor no tema claro, cor no tema escuro]. ST = estes + os criados pelo usuário, em ordem alfabética.
+  var BASE_ST = [
+    ['ag-dados', 'Ag dados da oficina', '#A3236B', '#F28BC3'],
+    ['ag-orcamento', 'Aguardando orçamento', '#805300', '#F0B94A'],
+    ['ag-vistoria', 'Aguardando vistoria', '#1E5BB6', '#7DB2FF'],
+    ['concluido', 'Concluído', '#126838', '#5FD08A'],
+    ['montar-negativa', 'Montar negativa', '#AF251D', '#FF8A80'],
+    ['montar-orcamento', 'Montar orçamento', '#974608', '#FF9F57'],
+    ['negativa-regulada', 'Negativa regulada', '#4B5563', '#AAB4C3'],
+    ['negociando', 'Negociando', '#6D3FC0', '#B79CFF'],
+    ['orcamento-enviado', 'Orçamento enviado', '#0A6677', '#4FD0E0'],
+    ['novo-orcamento', 'Solicitado novo orçamento', '#58640F', '#C6D84A']
+  ];
+  var ST = [];
+  // cores oferecidas ao criar um status: [nome, tema claro, tema escuro]
+  var PALETA = [['Marrom', '#7A4B2A', '#D9A27A'], ['Turquesa', '#0D6861', '#5EEAD4'], ['Índigo', '#3F3FBF', '#A5A5FF'], ['Magenta', '#9D174D', '#F9A8D4'], ['Verde', '#166534', '#86EFAC'], ['Laranja', '#974608', '#FDBA74'], ['Cinza', '#4B5563', '#AAB4C3'], ['Azul', '#1E5BB6', '#7DB2FF']];
+  var LIMS = ['10', '50', '100', 'todas'];
+  function rebuildST() {
+    ST = BASE_ST.concat((S.statuses || []).map(function (s) { return [s.key, s.label, s.light, s.dark]; })).sort(function (a, b) { return a[1].localeCompare(b[1], 'pt-BR'); });
+  }
+  var DONE = ['concluido', 'negativa-regulada'];
+  var SORTS = [['padrao', 'Ordem padrão'], ['nome', 'Nome'], ['vistoria', 'Data da vistoria'], ['prazo', 'Prazo de regulagem'], ['regulada', 'Data de regulagem'], ['veiculo', 'Veículo'], ['oficina', 'Oficina'], ['status', 'Status']];
+  var TRASH = '<svg viewBox="0 0 448 512" aria-hidden="true"><path d="M135.2 17.7L128 32H32C14.3 32 0 46.3 0 64S14.3 96 32 96H416c17.7 0 32-14.3 32-32s-14.3-32-32-32H320l-7.2-14.3C307.4 6.8 296.3 0 284.2 0H163.8c-12.1 0-23.2 6.8-28.6 17.7zM416 128H32L53.2 467c1.6 25.3 22.6 45 47.9 45H346.9c25.3 0 46.3-19.7 47.9-45L416 128z"/></svg>';
+  var CHECK = '<svg class="chk" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+
+  var ls = {
+    get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+    set: function (k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } },
+    del: function (k) { try { localStorage.removeItem(k); } catch (e) { /* sem armazenamento */ } }
+  };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+
+  var safeColor = function (c) { return /^#[0-9a-fA-F]{6}$/.test(c) ? c : '#888888'; };
+  var isDate = function (s) { return typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s); };
+  var str = function (v) { return typeof v === 'string' ? v : (v == null ? '' : String(v)); };
+  var plainObj = function (o) { return o && typeof o === 'object' && !Array.isArray(o); };
+  // Limpa dados vindos do navegador ou de um backup: descarta itens inválidos e força os formatos esperados.
+  function cleanData(d) {
+    var seen = {}, baseKeys = BASE_ST.map(function (s) { return s[0]; });
+    var rows = (Array.isArray(d.rows) ? d.rows : []).filter(plainObj).map(function (r, i) {
+      var id = str(r.id) || 'i' + i; while (seen[id]) id += '_'; seen[id] = 1;
+      return { id: id, nome: str(r.nome), tipo: str(r.tipo) === 'Associado' ? 'Associado' : 'Terceiro', vistoria: isDate(r.vistoria) ? r.vistoria : '', prazo: isDate(r.prazo) ? r.prazo : '', regulada: isDate(r.regulada) ? r.regulada : '', veiculo: str(r.veiculo), placa: str(r.placa), ofId: str(r.ofId), status: str(r.status) };
+    });
+    var seenO = {};
+    var ofs = (Array.isArray(d.ofs) ? d.ofs : []).filter(function (o) { return plainObj(o) && str(o.id) && str(o.nome) && !seenO[str(o.id)] && (seenO[str(o.id)] = 1); }).map(function (o) {
+      return { id: str(o.id), nome: str(o.nome), categoria: ['Referenciada', 'Indicada'].indexOf(o.categoria) >= 0 ? o.categoria : '', cidade: str(o.cidade), telefone: str(o.telefone) };
+    });
+    var seenS = {};
+    var statuses = (Array.isArray(d.statuses) ? d.statuses : []).filter(function (s) {
+      return plainObj(s) && /^[A-Za-z0-9_-]+$/.test(str(s.key)) && baseKeys.indexOf(s.key) < 0 && str(s.label).trim() && !seenS[s.key] && (seenS[s.key] = 1);
+    }).map(function (s) { return { key: s.key, label: str(s.label).trim().slice(0, 40), light: safeColor(s.light), dark: safeColor(s.dark) }; });
+    var okKeys = baseKeys.concat(statuses.map(function (s) { return s.key; }));
+    rows.forEach(function (r) { if (okKeys.indexOf(r.status) < 0) r.status = ''; });
+    return { rows: rows, ofs: ofs, statuses: statuses };
+  }
+
+  var today = new Date(); today.setHours(0, 0, 0, 0);
+  // O painel pode ficar aberto de um dia para o outro: atualiza "hoje" quando a data muda.
+  function refreshToday() {
+    var t = new Date(); t.setHours(0, 0, 0, 0);
+    if (t.getTime() === today.getTime()) return false;
+    today = t; return true;
+  }
+  var iso = function (x) { return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0'); };
+  var parse = function (s) { return new Date(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10)); };
+  var diff = function (s) { return Math.round((parse(s) - today) / 864e5); };
+  var plural = function (n) { return n + (n === 1 ? ' dia' : ' dias'); };
+  var seq = Date.now();
+
+
+  var saved = null;
+  try { saved = JSON.parse(ls.get(KEY)); } catch (e) { saved = null; }
+  var seedRaw = null; try { seedRaw = JSON.parse(document.getElementById('seed').textContent); } catch (e) { seedRaw = { rows: [], ofs: [] }; }
+  // Dados fictícios de exemplo (embutidos acima). Entram quando não há nada salvo ou só sobrou o exemplo antigo.
+  // Só volta aos dados de exemplo se não houver nada salvo (ou só sobrou o exemplo antigo). Um painel esvaziado de propósito continua vazio.
+  var usable = saved && Array.isArray(saved.rows) && Array.isArray(saved.ofs) && !(saved.rows.length && saved.rows.every(function (r) { return r && r.ex; }));
+  var init = cleanData(usable ? saved : seedRaw);
+  var themeSaved = ls.get(KT);
+
+  var blank = function () { refreshToday(); return { nome: '', tipo: 'Associado', vistoria: iso(today), prazo: '', regulada: '', veiculo: '', placa: '', ofId: '', status: 'ag-vistoria' }; };
+  var S = {
+    rows: init.rows, ofs: init.ofs, statuses: init.statuses, tab: 'vist', q: '', fSel: [], fTipo: 'todos', sort: 'padrao', dir: 'asc', ofSort: '', ofDir: 'asc',
+    showForm: false, form: blank(), formErr: '', armed: '', openF: false, openCfg: false,
+    ofForm: { nome: '', cidade: '', telefone: '', categoria: '' }, ofErr: '', ofQ: '',
+    rowLimit: LIMS.indexOf(ls.get('painel-exibir')) >= 0 ? ls.get('painel-exibir') : '50',
+    chartLimit: LIMS.indexOf(ls.get('painel-exibir-grafico')) >= 0 ? ls.get('painel-exibir-grafico') : '10',
+    dlg: false, stForm: { nome: '', cor: 0 }, stErr: '',
+    dark: themeSaved ? themeSaved === 'dark' : !!(window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches)
+  };
+  rebuildST();
+  S.noStore = !ls.set('painel-teste', '1'); ls.del('painel-teste');
+  var fileHandle = null;
+  var reduce = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+  // ---- persistência e backup ----
+  function persist() {
+    S.rev = (S.rev || 0) + 1;
+    S.noStore = !ls.set(KEY, JSON.stringify({ rows: S.rows, ofs: S.ofs, statuses: S.statuses }));
+    if (!S.noStore && !ls.get(KF)) ls.set(KF, new Date().toISOString());
+  }
+  // Lembrete: há alterações sem backup há 1 dia ou mais.
+  function backupDue() { var f = ls.get(KF); return !!f && Date.now() - new Date(f).getTime() >= 864e5; }
+  function fmtStamp(s) {
+    if (!s) return 'nunca';
+    var d = new Date(s);
+    return d.toLocaleDateString('pt-BR') + ' às ' + d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+  }
+  function backupText() { return JSON.stringify({ versao: 1, geradoEm: new Date().toISOString(), rows: S.rows, ofs: S.ofs, statuses: S.statuses }, null, 2); }
+  function saveBlob(name, blob) {
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+  }
+  function download(name, text) { saveBlob(name, new Blob([text], { type: 'application/json' })); }
+  async function saveBackup() {
+    refreshToday();
+    var rev = S.rev || 0, text = backupText(), name = 'backup-vistorias-' + iso(today) + '.json';
+    try {
+      if (window.showSaveFilePicker) {
+        if (!fileHandle) fileHandle = await window.showSaveFilePicker({ suggestedName: name, types: [{ description: 'Backup do painel (JSON)', accept: { 'application/json': ['.json'] } }] });
+        var w = await fileHandle.createWritable(); await w.write(text); await w.close();
+      } else { download(name, text); }
+    } catch (e) {
+      if (e && e.name === 'AbortError') return; // cancelou a janela de salvar
+      fileHandle = null; download(name, text); // sem permissão: baixa o arquivo
+    }
+    ls.set(KB, new Date().toISOString());
+    if ((S.rev || 0) === rev) ls.del(KF); // houve edição durante a janela de salvar: o lembrete continua
+    render();
+  }
+  function importBackup(file) {
+    var r = new FileReader();
+    r.onload = function () {
+      try {
+        var d = JSON.parse(r.result);
+        if (!d || !Array.isArray(d.rows) || !Array.isArray(d.ofs)) throw new Error('formato');
+        var c = cleanData(d), perdidos = (d.rows.length - c.rows.length) + (d.ofs.length - c.ofs.length);
+        if (!confirm('Substituir os dados atuais por ' + c.rows.length + ' vistorias e ' + c.ofs.length + ' oficinas do backup?' + (perdidos ? '\n' + perdidos + ' item(ns) inválido(s) serão ignorados.' : ''))) return;
+        S.rows = c.rows; S.ofs = c.ofs; S.statuses = c.statuses; rebuildST(); S.fSel = []; S.armed = '';
+        persist(); ls.set(KB, new Date().toISOString()); ls.del(KF); render();
+      } catch (e) { alert('Arquivo inválido. Escolha um backup gerado por este painel (.json).'); }
+    };
+    r.readAsText(file);
+  }
+  // Gera um .xlsx simples (sem bibliotecas): zip sem compressão + XML da planilha.
+  function crc32(buf) {
+    var t = crc32.t;
+    if (!t) { t = crc32.t = []; for (var n = 0; n < 256; n++) { var c = n; for (var k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } }
+    var crc = -1;
+    for (var i = 0; i < buf.length; i++) crc = t[(crc ^ buf[i]) & 255] ^ (crc >>> 8);
+    return (crc ^ -1) >>> 0;
+  }
+  function zipStore(files) {
+    var enc = new TextEncoder(), parts = [], central = [], offset = 0;
+    files.forEach(function (f) {
+      var name = enc.encode(f.name), data = enc.encode(f.text), crc = crc32(data), size = data.length;
+      var lh = new DataView(new ArrayBuffer(30));
+      lh.setUint32(0, 0x04034b50, true); lh.setUint16(4, 20, true); lh.setUint16(6, 0x0800, true);
+      lh.setUint16(12, 0x21, true); lh.setUint32(14, crc, true); lh.setUint32(18, size, true); lh.setUint32(22, size, true); lh.setUint16(26, name.length, true);
+      parts.push(new Uint8Array(lh.buffer), name, data);
+      var ch = new DataView(new ArrayBuffer(46));
+      ch.setUint32(0, 0x02014b50, true); ch.setUint16(4, 20, true); ch.setUint16(6, 20, true); ch.setUint16(8, 0x0800, true);
+      ch.setUint16(14, 0x21, true); ch.setUint32(16, crc, true); ch.setUint32(20, size, true); ch.setUint32(24, size, true); ch.setUint16(28, name.length, true); ch.setUint32(42, offset, true);
+      central.push(new Uint8Array(ch.buffer), name);
+      offset += 30 + name.length + size;
+    });
+    var csize = 0; central.forEach(function (p) { csize += p.length; });
+    var end = new DataView(new ArrayBuffer(22));
+    end.setUint32(0, 0x06054b50, true); end.setUint16(8, files.length, true); end.setUint16(10, files.length, true); end.setUint32(12, csize, true); end.setUint32(16, offset, true);
+    return new Blob(parts.concat(central, [new Uint8Array(end.buffer)]), { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+  }
+  // headers: ['Nome', ...]; rows: [[texto | {d:'AAAA-MM-DD'} | ''], ...]; widths: largura das colunas
+  function xlsxBlob(headers, rows, widths) {
+    var X = function (s) { return String(s).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '').replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+    var serial = function (s) { return Math.round((Date.UTC(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10)) - Date.UTC(1899, 11, 30)) / 864e5); };
+    var NS = 'xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"', H = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+    var sheet = H + '<worksheet ' + NS + '><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>' +
+      widths.map(function (w, i) { return '<col min="' + (i + 1) + '" max="' + (i + 1) + '" width="' + w + '" customWidth="1"/>'; }).join('') + '</cols><sheetData>';
+    [headers].concat(rows).forEach(function (r, ri) {
+      sheet += '<row r="' + (ri + 1) + '">';
+      r.forEach(function (v, ci) {
+        var ref = String.fromCharCode(65 + ci) + (ri + 1);
+        if (ri === 0) sheet += '<c r="' + ref + '" t="inlineStr" s="2"><is><t>' + X(v) + '</t></is></c>';
+        else if (v && v.d) sheet += '<c r="' + ref + '" s="1"><v>' + serial(v.d) + '</v></c>';
+        else if (v !== '' && v != null) sheet += '<c r="' + ref + '" t="inlineStr"><is><t xml:space="preserve">' + X(v) + '</t></is></c>';
+      });
+      sheet += '</row>';
+    });
+    sheet += '</sheetData></worksheet>';
+    var RT = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships', CT = 'application/vnd.openxmlformats-officedocument.spreadsheetml.';
+    return zipStore([
+      { name: '[Content_Types].xml', text: H + '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="' + CT + 'sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="' + CT + 'worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="' + CT + 'styles+xml"/></Types>' },
+      { name: '_rels/.rels', text: H + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="' + RT + '/officeDocument" Target="xl/workbook.xml"/></Relationships>' },
+      { name: 'xl/workbook.xml', text: H + '<workbook ' + NS + ' xmlns:r="' + RT + '"><sheets><sheet name="Vistorias" sheetId="1" r:id="rId1"/></sheets></workbook>' },
+      { name: 'xl/_rels/workbook.xml.rels', text: H + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="' + RT + '/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="' + RT + '/styles" Target="styles.xml"/></Relationships>' },
+      { name: 'xl/styles.xml', text: H + '<styleSheet ' + NS + '><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="3"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="14" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>' },
+      { name: 'xl/worksheets/sheet1.xml', text: sheet }
+    ]);
+  }
+  // Exporta a lista como está na tela (filtros e ordem aplicados), nas colunas da planilha original.
+  function exportXlsx() {
+    var V = view(), MS = V.MS;
+    var d = function (s) { return s ? { d: s } : ''; };
+    var rows = V.shown.map(function (r) { return [r.nome, r.tipo, d(r.vistoria), d(r.prazo), d(r.regulada), r.veiculo, r.placa, V.ofName(r.ofId), MS[r.status] ? MS[r.status][0] : '']; });
+    var blob = xlsxBlob(['Nome', 'Associado/Terceiro', 'Data da vistoria', 'Prazo para regulagem', 'Data de regulagem', 'Veículo', 'Placa', 'Oficina', 'Status'], rows, [26, 18, 16, 22, 18, 22, 12, 26, 24]);
+    saveBlob('vistorias-' + iso(today) + '.xlsx', blob);
+  }
+  // Seletor "Exibir 10 / 50 / 100 / todas" (lista de vistorias e gráfico).
+  function limitSelect(id, label, value, change) {
+    return '<select class="fld" id="' + id + '" aria-label="' + label + '" style="width:auto" data-change="' + change + '">' + [['10', 'Exibir 10'], ['50', 'Exibir 50'], ['100', 'Exibir 100'], ['todas', 'Exibir todas']].map(function (o) { return '<option value="' + o[0] + '"' + (value === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select>';
+  }
+  // Gráfico de barras horizontais: uma barra por oficina, com o nome completo ao lado.
+  function oficinaChart(byOf, ofs) {
+    var all = ofs.map(function (o) { return { nome: o.nome, n: byOf[o.id] || 0 }; }).sort(function (a, b) { return b.n - a.n || a.nome.localeCompare(b.nome, 'pt-BR'); });
+    var list = S.chartLimit === 'todas' ? all : all.slice(0, +S.chartLimit);
+    var head = '<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><h2>Vistorias por oficina</h2><div style="display:flex;align-items:center;gap:12px"><span class="note">' +
+      (list.length < all.length ? 'Mostrando ' + list.length + ' de ' + all.length + ' oficinas' : all.length + (all.length === 1 ? ' oficina' : ' oficinas')) + '</span>' + limitSelect('climit', 'Quantidade de oficinas no gráfico', S.chartLimit, 'chartlimit') + '</div></div>';
+    var open = '<section class="glass anim" style="padding:24px;display:flex;flex-direction:column;gap:18px">' + head;
+    if (!list.length) return open + '<div class="empty" style="border-top:0">Nenhuma oficina para mostrar.</div></section>';
+    var max = list[0].n, step = max <= 5 ? 1 : max <= 10 ? 2 : 5, top = Math.max(step, Math.ceil(max / step) * step), ticks = [], N = list.length;
+    for (var t = 0; t <= top; t += step) ticks.push(t);
+    var aria = 'Gráfico de barras das vistorias por oficina: ' + list.map(function (o) { return o.nome + ', ' + o.n; }).join('; ');
+    return open +
+      '<div class="hcs"><div class="hc" role="img" aria-label="' + esc(aria) + '"><div class="hgl" style="grid-row:1 / span ' + N + '">' + ticks.map(function (t) { return '<i style="left:' + (t / top * 100) + '%"></i>'; }).join('') + '</div>' +
+      list.map(function (o, i) {
+        var w = (o.n / top * 100) + '%';
+        return '<span class="hl" style="grid-column:1;grid-row:' + (i + 1) + '">' + esc(o.nome) + '</span><div class="hb" style="grid-column:2;grid-row:' + (i + 1) + ';--w:' + w + '"><div class="hbar" style="width:' + w + '"></div><span class="hv">' + o.n + '</span></div>';
+      }).join('') +
+      '<div class="ht" style="grid-row:' + (N + 1) + '">' + ticks.map(function (t) { return '<span style="left:' + (t / top * 100) + '%">' + t + '</span>'; }).join('') + '</div></div></div></section>';
+  }
+  window.addEventListener('beforeunload', function (e) {
+    if (backupDue()) { e.preventDefault(); e.returnValue = ''; }
+  });
+
+  // ---- cálculo ----
+  function view() {
+    refreshToday();
+    var MS = {}; ST.forEach(function (s) { MS[s[0]] = [s[1], safeColor(S.dark ? s[3] : s[2])]; });
+    var ofMap = {}; S.ofs.forEach(function (o) { ofMap[o.id] = o.nome; });
+    var ofName = function (id) { return Object.prototype.hasOwnProperty.call(ofMap, id) ? ofMap[id] : '—'; };
+    var data = S.rows.map(function (r) { return Object.assign({}, r, { late: DONE.indexOf(r.status) < 0 && !!r.prazo && diff(r.prazo) < 0 }); });
+    var needle = S.q.trim().toLowerCase();
+    var shown = data.filter(function (r) {
+      return (!S.fSel.length || S.fSel.indexOf(r.status) >= 0) &&
+        (S.fTipo === 'todos' || r.tipo === S.fTipo) &&
+        (!needle || [r.nome, r.placa, r.veiculo, ofName(r.ofId)].join(' ').toLowerCase().indexOf(needle) >= 0);
+    });
+    var cmp = function (x, y) { return String(x).localeCompare(String(y), 'pt-BR'); };
+    var G = { nome: function (r) { return r.nome; }, vistoria: function (r) { return r.vistoria; }, prazo: function (r) { return r.prazo; }, regulada: function (r) { return r.regulada; }, veiculo: function (r) { return r.veiculo; }, oficina: function (r) { return ofName(r.ofId); }, status: function (r) { return MS[r.status] ? MS[r.status][0] : ''; } };
+    var sign = S.dir === 'desc' ? -1 : 1;
+    shown.sort(S.sort === 'padrao'
+      ? function (a, b) { var pa = a.prazo || '9', pb = b.prazo || '9'; return (DONE.indexOf(a.status) >= 0) - (DONE.indexOf(b.status) >= 0) || (pa < pb ? -1 : pa > pb ? 1 : 0) || cmp(a.nome, b.nome); }
+      : function (a, b) { var x = G[S.sort](a), y = G[S.sort](b); if (!x !== !y) return x ? -1 : 1; return sign * cmp(x, y) || cmp(a.nome, b.nome); });
+    return { MS: MS, ofName: ofName, ofMap: ofMap, data: data, shown: shown };
+  }
+
+  // ---- HTML ----
+  // Títulos de coluna clicáveis: crescente, decrescente e volta à ordem original.
+  function heads(act, list, cur, dir) {
+    return list.map(function (c) {
+      var on = cur === c[0];
+      return '<div role="columnheader" aria-sort="' + (on ? (dir === 'asc' ? 'ascending' : 'descending') : 'none') + '"><button class="hbtn" data-act="' + act + '" data-v="' + c[0] + '" aria-label="Ordenar por ' + c[1] + '"' + (on ? ' style="color:var(--ink)"' : '') + '>' + c[1] + '<span aria-hidden="true">' + (on ? (dir === 'asc' ? '↑' : '↓') : '') + '</span></button></div>';
+    }).join('');
+  }
+  var GEAR = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>';
+  // Engrenagem: reúne tema, importar backup e limpar exemplos (o backup fica à vista, em destaque).
+  function cfgMenu() {
+    return '<div style="position:relative"><button class="ghost" data-act="cfg" aria-label="Configurações" title="Configurações" aria-expanded="' + S.openCfg + '" aria-haspopup="true" style="width:44px;padding:0;display:flex;align-items:center;justify-content:center">' + GEAR + '</button>' +
+      (S.openCfg ? '<div class="pop r' + fresh('cfg') + '" role="menu"><button class="mitem" role="menuitem" data-act="theme">' + (S.dark ? 'Tema claro' : 'Tema escuro') + '</button><button class="mitem" role="menuitem" data-act="addstatus">Adicionar status</button><button class="mitem" role="menuitem" data-act="import">Importar backup</button>' + '</div>' : '') + '</div>';
+  }
+  // Janela para criar (ou excluir) status personalizados.
+  function statusDialog() {
+    var f = S.stForm;
+    var used = function (k) { return S.rows.some(function (r) { return r.status === k; }); };
+    var custom = S.statuses.slice().sort(function (a, b) { return a.label.localeCompare(b.label, 'pt-BR'); });
+    return '<div class="dlg-bg' + fresh('dlg') + '" data-act="closedlg"></div><div class="dlg' + fresh('dlg') + '" role="dialog" aria-modal="true" aria-labelledby="dlg-t"><h2 id="dlg-t">Adicionar status</h2>' +
+      '<span class="note">Os status que já existem continuam. O novo entra na lista, nos cards e no filtro.</span>' +
+      (custom.length ? '<div style="display:flex;flex-direction:column;gap:6px"><span class="lbl">Status criados por você</span>' + custom.map(function (s) {
+        var u = used(s.key);
+        return '<div style="display:flex;align-items:center;gap:10px;min-height:44px"><i class="dot" style="background:' + safeColor(S.dark ? s.dark : s.light) + '"></i><span style="flex:1">' + esc(s.label) + '</span><button class="ghost" data-act="delstatus" data-id="' + esc(s.key) + '"' + (u ? ' disabled' : '') + ' title="' + (u ? 'Há vistorias com este status' : 'Excluir status') + '">Excluir</button></div>';
+      }).join('') + '</div>' : '') +
+      '<label class="lbl">Nome do novo status<input class="fld" id="st-nome" type="text" maxlength="40" value="' + esc(f.nome) + '"></label>' +
+      '<fieldset class="swatches"><legend>Cor</legend>' + PALETA.map(function (p, i) {
+        return '<label class="sw"><input type="radio" id="sw-' + i + '" name="stcor" value="' + i + '" data-change="stcor"' + (f.cor === i ? ' checked' : '') + '><i style="background:' + (S.dark ? p[2] : p[1]) + '"></i><span>' + p[0] + '</span></label>';
+      }).join('') + '</fieldset>' +
+      (S.stErr ? '<span class="err" role="alert">' + esc(S.stErr) + '</span>' : '') +
+      '<div style="display:flex;gap:12px;flex-wrap:wrap"><button class="btn btn1" data-act="savestatus">Adicionar status</button><button class="btn btn2" data-act="closedlg">Fechar</button></div></div>';
+  }
+  function fresh(k) { return S.fresh === k ? ' enter' : ''; }
+  var cycle = function (kS, kD, v) {
+    if (S[kS] !== v) { S[kS] = v; S[kD] = 'asc'; } else if (S[kD] === 'asc') S[kD] = 'desc'; else { S[kS] = kS === 'sort' ? 'padrao' : ''; S[kD] = 'asc'; }
+  };
+
+  // ---- foco: lembra o controle ativo e o devolve depois de redesenhar ----
+  function focusKey(el) {
+    if (!el || el === document.body) return null;
+    if (el.id) return { sel: '#' + CSS.escape(el.id), s: el.selectionStart, e: el.selectionEnd };
+    var attrs = ['data-act', 'data-change', 'data-id', 'data-key', 'data-v'], sel = el.tagName.toLowerCase(), group = sel, any = false;
+    attrs.forEach(function (a) {
+      if (!el.hasAttribute(a)) return;
+      any = true; var part = '[' + a + '="' + CSS.escape(el.getAttribute(a)) + '"]';
+      sel += part; if (a === 'data-act' || a === 'data-change') group += part;
+    });
+    if (!any) return null;
+    return { sel: sel, group: group, idx: Array.prototype.indexOf.call(document.querySelectorAll(group), el) };
+  }
+  function restoreFocus(k) {
+    if (!k) return;
+    var el = document.querySelector(k.sel);
+    if (!el && k.group && k.idx >= 0) { var all = document.querySelectorAll(k.group); el = all[Math.min(k.idx, all.length - 1)]; }
+    if (!el) return;
+    el.focus({ preventScroll: true });
+    try { if (k.s != null) el.setSelectionRange(k.s, k.e); } catch (e) { /* tipo sem seleção */ }
+  }
+
+  function vistRel(v) {
+    if (!v) return '';
+    var dv = diff(v);
+    return dv === 0 ? 'hoje' : dv === 1 ? 'amanhã' : dv > 0 ? 'em ' + plural(dv) : 'há ' + plural(-dv);
+  }
+  function prazoInfo(r) {
+    if (!r.prazo) return { text: '', cls: '', late: false };
+    var dp = diff(r.prazo);
+    if (DONE.indexOf(r.status) >= 0) return { text: 'encerrada', cls: 'color:var(--ok);font-weight:600', late: false };
+    if (dp < 0) return { text: 'venceu há ' + plural(-dp), cls: 'color:var(--err);font-weight:600', late: true };
+    if (dp === 0) return { text: 'vence hoje', cls: 'color:var(--warn);font-weight:600', late: false };
+    return { text: 'em ' + plural(dp), cls: dp <= 2 ? 'color:var(--warn);font-weight:600' : '', late: false };
+  }
+  // Selects de oficina e de status: só a opção atual vem na linha; a lista completa é montada ao focar ou clicar.
+  function fillLazy(sel) {
+    if (!sel || sel.dataset.filled) return;
+    sel.dataset.filled = '1';
+    var cur = sel.value, html;
+    if (sel.dataset.lazy === 'of') html = (S.ofs.some(function (o) { return o.id === cur; }) ? '' : '<option value="">—</option>') + S.ofs.map(function (o) { return '<option value="' + esc(o.id) + '">' + esc(o.nome) + '</option>'; }).join('');
+    else html = (ST.some(function (s) { return s[0] === cur; }) ? '' : '<option value="' + esc(cur) + '">Sem status</option>') + ST.map(function (s) { return '<option value="' + esc(s[0]) + '">' + esc(s[1]) + '</option>'; }).join('');
+    sel.innerHTML = html; sel.value = cur;
+  }
+
+  // ---- lista de vistorias (tabela acessível) ----
+  function vistListInner(V, MS, total) {
+    var rowsShown = S.rowLimit === 'todas' ? V.shown : V.shown.slice(0, +S.rowLimit);
+    var cell = function (label, html) { return '<div role="cell" data-label="' + label + '">' + html + '</div>'; };
+    var table = '<div id="vrows" role="table" aria-label="Vistorias" aria-rowcount="' + (V.shown.length + 1) + '" style="overflow-x:auto"><div class="cols th" role="row" aria-rowindex="1">' +
+      heads('hsort', [['nome', 'Nome'], ['vistoria', 'Vistoria'], ['prazo', 'Prazo regulagem'], ['regulada', 'Regulada em'], ['veiculo', 'Veículo'], ['oficina', 'Oficina'], ['status', 'Status']], S.sort, S.dir) + '<div role="columnheader"><span class="sr">Ações</span></div></div>' +
+      rowsShown.map(function (r, i) {
+        var pi = prazoInfo(r), c = MS[r.status] ? MS[r.status][1] : '#888888', armed = S.armed === r.id, n = esc(r.nome);
+        return '<div class="cols tr row" role="row" aria-rowindex="' + (i + 2) + '">' +
+          cell('', '<div class="c1"><span class="nm">' + n + '</span><span class="tag' + (r.tipo === 'Associado' ? ' a' : '') + '">' + esc(r.tipo) + '</span></div>') +
+          cell('Vistoria', '<div class="stack"><input class="dfld" type="date" value="' + esc(r.vistoria) + '" aria-label="Data da vistoria de ' + n + '" data-change="date" data-id="' + esc(r.id) + '" data-key="vistoria"><span class="rel">' + vistRel(r.vistoria) + '</span></div>') +
+          cell('Prazo regulagem', '<div class="stack"><input class="dfld" type="date" value="' + esc(r.prazo) + '" aria-label="Prazo de regulagem de ' + n + '" data-change="date" data-id="' + esc(r.id) + '" data-key="prazo"><span class="rel" style="' + pi.cls + '">' + (pi.late ? '<span class="late-dot"></span>' : '') + pi.text + '</span></div>') +
+          cell('Regulada em', '<input class="dfld" type="date" value="' + esc(r.regulada) + '" aria-label="Data de regulagem de ' + n + '" data-change="date" data-id="' + esc(r.id) + '" data-key="regulada">') +
+          cell('Veículo', '<div class="c1"><span>' + esc(r.veiculo) + '</span><span class="plate"><i aria-hidden="true"></i><b>' + esc(r.placa) + '</b></span></div>') +
+          cell('Oficina', '<label class="ofcell"><span class="oft" aria-hidden="true">' + esc(V.ofName(r.ofId)) + '</span><select class="ofsel" aria-label="Oficina de ' + n + '" data-lazy="of" data-change="oficina" data-id="' + esc(r.id) + '"><option value="' + (Object.prototype.hasOwnProperty.call(V.ofMap, r.ofId) ? esc(r.ofId) : '') + '" selected>' + esc(V.ofName(r.ofId)) + '</option></select></label>') +
+          cell('Status', '<select class="sel" aria-label="Status de ' + n + '" data-lazy="st" data-change="status" data-id="' + esc(r.id) + '" style="color:' + c + ';background:' + c + '1a;border:1.5px solid ' + c + '88"><option value="' + esc(r.status) + '" selected>' + esc(MS[r.status] ? MS[r.status][0] : 'Sem status') + '</option></select>') +
+          cell('', '<div style="position:relative;height:50px"><button class="del' + (armed ? ' armed' : '') + '" data-act="del" data-id="' + esc(r.id) + '" aria-label="' + (armed ? 'Confirmar exclusão da vistoria de ' : 'Excluir vistoria de ') + n + '" title="' + (armed ? 'Clique de novo para confirmar' : 'Excluir vistoria') + '">' + CHECK + TRASH + '</button></div>') +
+          '</div>';
+      }).join('') + '</div>';
+    return table +
+      (V.shown.length ? '' : '<div class="empty">' + (total ? 'Nenhuma vistoria encontrada com esses filtros.' : 'Nenhuma vistoria cadastrada. Clique em “+ Nova vistoria”.') + '</div>') +
+      (rowsShown.length < V.shown.length ? '<div class="more">Mostrando ' + rowsShown.length + ' de ' + V.shown.length + ' vistorias. Mude “Exibir” para ver mais.</div>' : '');
+  }
+  // Busca: troca só as linhas (o campo de busca não é recriado, então o cursor e os acentos ficam intactos).
+  // Avisa (sem som visual) quando a quantidade de resultados muda.
+  function announce(msg) { var el = document.getElementById('live'); if (el && S.live !== msg) { S.live = msg; el.textContent = msg; } }
+  function liveRows(V) {
+    var n = V.shown.length, shown = S.rowLimit === 'todas' ? n : Math.min(n, +S.rowLimit);
+    return n + (n === 1 ? ' vistoria encontrada' : ' vistorias encontradas') + (shown < n ? ', mostrando ' + shown : '');
+  }
+  function updateRows() {
+    var V = view(), w = document.getElementById('vwrap');
+    if (!w) return;
+    w.innerHTML = vistListInner(V, V.MS, V.data.length);
+    announce(liveRows(V));
+    var b = document.querySelector('[data-act="export"]');
+    if (b) { b.textContent = 'Exportar planilha (' + V.shown.length + ')'; b.disabled = !V.shown.length; }
+  }
+
+  // ---- aba Oficinas ----
+  function catOpts(sel) { return '<option value="">Não definida</option>' + ['Referenciada', 'Indicada'].map(function (c) { return '<option value="' + c + '"' + (sel === c ? ' selected' : '') + '>' + c + '</option>'; }).join(''); }
+  function ofData(V) {
+    var byOf = {}; V.data.forEach(function (r) { byOf[r.ofId] = (byOf[r.ofId] || 0) + 1; });
+    var oq = S.ofQ.trim().toLowerCase();
+    var ofFiltered = S.ofs.filter(function (o) { return !oq || [o.nome, o.cidade, o.telefone, o.categoria].join(' ').toLowerCase().indexOf(oq) >= 0; });
+    var ofList = ofFiltered.slice();
+    if (S.ofSort) {
+      var os = S.ofDir === 'desc' ? -1 : 1;
+      ofList.sort(function (a, b) {
+        if (S.ofSort === 'count') return ((byOf[a.id] || 0) - (byOf[b.id] || 0)) * os;
+        var x = a[S.ofSort] || '', y = b[S.ofSort] || '';
+        if (!x !== !y) return x ? -1 : 1;
+        return os * x.localeCompare(y, 'pt-BR');
+      });
+    }
+    return { byOf: byOf, oq: oq, ofFiltered: ofFiltered, ofList: ofList };
+  }
+  function ofDyn(byOf, ofFiltered, ofList) {
+    var cell = function (label, html) { return '<div role="cell" data-label="' + label + '">' + html + '</div>'; };
+    var list = '<section class="glass nb anim" style="animation-delay:.15s"><div style="padding:20px 24px 8px;display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap"><h2>Oficinas cadastradas</h2><span class="note">' + ofList.length + (ofList.length === S.ofs.length ? '' : ' de ' + S.ofs.length) + '</span></div>' +
+      '<div class="oscroll" role="table" aria-label="Oficinas cadastradas"><div class="ocols th" role="row">' + heads('ohsort', [['nome', 'Oficina'], ['categoria', 'Categoria'], ['cidade', 'Cidade'], ['telefone', 'Telefone'], ['count', 'Vistorias']], S.ofSort, S.ofDir) + '<div role="columnheader"><span class="sr">Ações</span></div></div>' +
+      ofList.map(function (o) {
+        var n = byOf[o.id] || 0;
+        return '<div class="ocols tr row" role="row">' +
+          cell('', '<span style="font-weight:600;font-size:16px;overflow-wrap:anywhere">' + esc(o.nome) + '</span>') +
+          cell('Categoria', '<label class="ofcell"><span class="oft" aria-hidden="true">' + esc(o.categoria || 'Definir') + '</span><select class="ofsel" aria-label="Categoria de ' + esc(o.nome) + '" data-change="ofcat" data-id="' + esc(o.id) + '">' + catOpts(o.categoria) + '</select></label>') +
+          cell('Cidade', '<span>' + esc(o.cidade || '—') + '</span>') + cell('Telefone', '<span>' + esc(o.telefone || '—') + '</span>') + cell('Vistorias', '<span>' + n + '</span>') +
+          cell('', '<div style="position:relative;height:50px"><button class="del" data-act="delof" data-id="' + esc(o.id) + '"' + (n ? ' disabled' : '') + ' aria-label="Excluir oficina ' + esc(o.nome) + '" title="' + (n ? 'Há vistorias nesta oficina' : 'Excluir oficina') + '">' + TRASH + '</button></div>') + '</div>';
+      }).join('') + '</div>' +
+      (ofList.length ? '' : '<div class="empty">' + (S.ofs.length ? 'Nenhuma oficina encontrada.' : 'Nenhuma oficina cadastrada ainda.') + '</div>') + '</section>';
+    return oficinaChart(byOf, ofFiltered) + list;
+  }
+  function updateOf() {
+    var V = view(), od = ofData(V), el = document.getElementById('ofdyn');
+    if (!el) return;
+    el.innerHTML = ofDyn(od.byOf, od.ofFiltered, od.ofList);
+    announce(od.ofFiltered.length + ' de ' + S.ofs.length + ' oficinas');
+    var n = document.getElementById('ofn');
+    if (n) n.textContent = od.oq ? od.ofFiltered.length + ' de ' + S.ofs.length + ' oficinas' : 'A pesquisa filtra o gráfico e a lista';
+  }
+
+  function render(first) {
+    captureForms();
+    var fk = focusKey(document.activeElement);
+    var V = view(), MS = V.MS, an = first ? ' anim' : '';
+    var total = V.data.length;
+    var count = function (k) { return V.data.filter(function (r) { return r.status === k; }).length; };
+    var od = ofData(V), byOf = od.byOf, ofFiltered = od.ofFiltered, oq = od.oq;
+    var allSel = S.fSel.length === ST.length;
+    var h = '';
+
+    h += '<div class="page"' + (S.dlg ? ' inert' : '') + '>';
+
+    h += '<header class="head' + an + '"><div><h1>Painel de vistorias</h1><div class="tot"><span class="val" data-n="' + total + '">' + (first && !reduce ? 0 : total) + '</span><span class="tl">' + (total === 1 ? 'vistoria cadastrada' : 'vistorias cadastradas') + '</span></div></div><div class="hrow">' +
+      '<span class="today">Hoje, ' + esc(today.toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: 'long' })) + '</span>' +
+            '<button class="btn btn1" data-act="backup">' + (fileHandle ? 'Atualizar backup' : 'Salvar backup') + '</button>' +
+      '<input type="file" id="imp" accept=".json,application/json" hidden data-change="import">' + cfgMenu() +
+            '</div></header>';
+
+
+    if (backupDue()) h += '<div class="banner" role="status"><span>Lembrete: há alterações sem backup desde ' + esc(fmtStamp(ls.get(KF))) + '. Último backup: ' + esc(fmtStamp(ls.get(KB))) + '.</span><button class="btn btn1" data-act="backup">' + (fileHandle ? 'Atualizar backup' : 'Salvar backup') + '</button></div>';
+
+    if (S.noStore) h += '<div class="banner" role="alert"><span>Este navegador não está guardando os dados (armazenamento bloqueado ou cheio). Salve um backup para não perder as alterações.</span><button class="btn btn1" data-act="backup">' + (fileHandle ? 'Atualizar backup' : 'Salvar backup') + '</button></div>';
+
+    h += '<div class="navtabs" role="tablist" aria-label="Seções">' + [['vist', 'Vistorias', ''], ['of', 'Oficinas', S.ofs.length]].map(function (t) {
+      var on = S.tab === t[0];
+      return '<button class="tab' + (on ? ' on' : '') + '" role="tab" id="tab-' + t[0] + '" aria-selected="' + on + '" aria-controls="conteudo" tabindex="' + (on ? 0 : -1) + '" data-act="tab" data-v="' + t[0] + '">' + t[1] + (t[2] !== '' ? ' <span style="font-weight:500;color:var(--mut)">' + t[2] + '</span>' : '') + '</button>';
+    }).join('') + '</div>';
+    h += '<main class="mainc"><div id="conteudo" class="mainc" role="tabpanel" aria-labelledby="tab-' + S.tab + '">';
+
+    if (S.tab === 'vist') {
+      // cards
+      var cards = ST.map(function (s) { return { key: s[0], label: s[1], color: MS[s[0]][1], n: count(s[0]), on: S.fSel.indexOf(s[0]) >= 0 }; });
+      h += '<h2 class="sr">Status das vistorias</h2><section class="kpis">' + cards.map(function (c, i) {
+        return '<button class="card glass' + an + (c.n === 0 && !c.on ? ' zero' : '') + '" data-act="togglesel" data-v="' + esc(c.key) + '" aria-pressed="' + c.on + '" style="animation-delay:' + (0.1 + i * 0.035) + 's"><span class="lab"><i class="dot" style="background:' + c.color + '"></i>' + esc(c.label) + '</span><span class="val" data-n="' + c.n + '">' + (first && !reduce ? 0 : c.n) + '</span></button>';
+      }).join('') + '</section>';
+
+      // formulário
+      if (S.showForm) {
+        var f = S.form;
+        h += '<section class="glass anim" style="padding:24px;display:flex;flex-direction:column;gap:18px"><h2>Nova vistoria</h2><div class="formgrid">' +
+          '<label class="lbl">Nome<input class="fld" id="f-nome" type="text" value="' + esc(f.nome) + '"></label>' +
+          '<label class="lbl">Associado ou terceiro<select class="fld" id="f-tipo">' + ['Associado', 'Terceiro'].map(function (t) { return '<option' + (f.tipo === t ? ' selected' : '') + '>' + t + '</option>'; }).join('') + '</select></label>' +
+          '<label class="lbl">Data da vistoria<input class="fld" id="f-vistoria" type="date" value="' + esc(f.vistoria) + '"></label>' +
+          '<label class="lbl">Prazo para regulagem<input class="fld" id="f-prazo" type="date" value="' + esc(f.prazo) + '"></label>' +
+          '<label class="lbl">Data de regulagem<input class="fld" id="f-regulada" type="date" value="' + esc(f.regulada) + '"></label>' +
+          '<label class="lbl">Veículo<input class="fld" id="f-veiculo" type="text" value="' + esc(f.veiculo) + '"></label>' +
+          '<label class="lbl">Placa<input class="fld" id="f-placa" type="text" maxlength="8" value="' + esc(f.placa) + '"></label>' +
+          '<label class="lbl">Oficina<select class="fld" id="f-ofId"><option value="">Selecione…</option>' + S.ofs.map(function (o) { return '<option value="' + esc(o.id) + '"' + (f.ofId === o.id ? ' selected' : '') + '>' + esc(o.nome) + '</option>'; }).join('') + '</select></label>' +
+          '<label class="lbl">Status<select class="fld" id="f-status">' + ST.map(function (s) { return '<option value="' + esc(s[0]) + '"' + (f.status === s[0] ? ' selected' : '') + '>' + esc(s[1]) + '</option>'; }).join('') + '</select></label>' +
+          '</div>' +
+          (S.ofs.length ? '' : '<span class="warn">Nenhuma oficina cadastrada. Cadastre na aba Oficinas para poder escolher aqui.</span>') +
+          (S.formErr ? '<span class="err" role="alert">' + esc(S.formErr) + '</span>' : '') +
+          '<div style="display:flex;gap:12px;flex-wrap:wrap"><button class="btn btn1" data-act="saverow">Salvar vistoria</button><button class="btn btn2" data-act="toggleform">Cancelar</button></div></section>';
+      }
+
+      // lista
+      var filterLabel = allSel ? '' : S.fSel.map(function (k) { return MS[k][0]; }).join(', ');
+      h += '<section class="glass nb' + an + '" style="animation-delay:.3s"><h2 class="sr">Lista de vistorias</h2><div class="toolbar" style="border-bottom:0;padding-bottom:0">' +
+        '<input class="fld" id="q" type="search" aria-label="Buscar por nome, placa, veículo ou oficina" placeholder="Buscar nome, placa, veículo ou oficina" value="' + esc(S.q) + '" style="flex:1 1 260px;width:auto" data-input="q">' +
+        '<div class="seg">' + [['todos', 'Todos'], ['Associado', 'Associados'], ['Terceiro', 'Terceiros']].map(function (t) { return '<button class="' + (S.fTipo === t[0] ? 'on' : '') + '" data-act="tipo" data-v="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div>' +
+        '<div style="position:relative"><button class="btn btn2" data-act="menu" aria-expanded="' + S.openF + '" aria-haspopup="true" style="padding:0 16px;min-width:130px">' + (S.fSel.length ? 'Status (' + S.fSel.length + ') ▾' : 'Status ▾') + '</button>' +
+        (S.openF ? '<div class="pop' + fresh('menu') + '" role="group" aria-label="Filtrar por status"><label class="opt" style="border-bottom:1px solid var(--line);border-radius:8px 8px 0 0;margin-bottom:4px;font-weight:600"><input type="checkbox" data-act="selall"' + (allSel ? ' checked' : '') + '>Selecionar todos</label>' +
+          ST.map(function (s) { return '<label class="opt"><input type="checkbox" data-act="togglesel" data-v="' + esc(s[0]) + '"' + (S.fSel.indexOf(s[0]) >= 0 ? ' checked' : '') + '><i class="dot" style="background:' + MS[s[0]][1] + '"></i>' + esc(s[1]) + '<span style="margin-left:auto;color:var(--mut)">' + count(s[0]) + '</span></label>'; }).join('') +
+          '<button class="ghost" data-act="clearsel" style="width:100%;margin-top:6px">Limpar seleção</button></div>' : '') + '</div>' +
+        '</div><div class="toolbar" style="padding-top:14px">' +
+        '<div style="display:flex;gap:8px;align-items:center"><select class="fld" id="sort" aria-label="Ordenar por" style="width:auto" data-change="sort">' + SORTS.map(function (o) { return '<option value="' + o[0] + '"' + (S.sort === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select>' +
+        '<button class="btn btn2" data-act="dir" aria-label="Inverter ordem"' + (S.sort === 'padrao' ? ' disabled' : '') + ' style="padding:0 14px;min-width:132px">' + (S.dir === 'asc' ? '↑ Crescente' : '↓ Decrescente') + '</button></div>' +
+        limitSelect('lim', 'Quantidade de vistorias exibidas', S.rowLimit, 'limit') +
+        '<div style="margin-left:auto;display:flex;gap:12px;flex-wrap:wrap"><button class="btn btn2" data-act="export" title="Baixa em planilha as vistorias que estão na lista, com o filtro aplicado"' + (V.shown.length ? '' : ' disabled') + '>Exportar planilha (' + V.shown.length + ')</button>' +
+        '<button class="btn btn1" data-act="toggleform">+ Nova vistoria</button></div></div>' +
+        (filterLabel ? '<div style="padding:10px 24px;display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--line)">Mostrando só <strong style="font-weight:600">' + esc(filterLabel) + '</strong><button class="ghost" data-act="clearsel">Limpar filtro</button></div>' : '') +
+        '<div id="vwrap">' + vistListInner(V, MS, total) + '</div></section>';
+
+    } else {
+      var of = S.ofForm;
+      var searchHtml = '<section class="glass anim" style="border-radius:12px"><h2 class="sr">Pesquisar oficinas</h2><div class="toolbar" style="border-bottom:0"><input class="fld" id="ofq" type="search" aria-label="Pesquisar oficinas" placeholder="Pesquisar oficina (nome, cidade, telefone ou categoria)" value="' + esc(S.ofQ) + '" style="flex:1 1 280px;width:auto" data-input="ofq"><span class="note" id="ofn">' + (oq ? ofFiltered.length + ' de ' + S.ofs.length + ' oficinas' : 'A pesquisa filtra o gráfico e a lista') + '</span></div></section>';
+      var formHtml = '<section class="glass anim" style="padding:24px;display:flex;flex-direction:column;gap:18px"><h2>Cadastrar oficina</h2><div class="formgrid" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr))">' +
+        '<label class="lbl">Nome da oficina<input class="fld" id="o-nome" type="text" value="' + esc(of.nome) + '"></label>' +
+        '<label class="lbl">Categoria<select class="fld" id="o-categoria">' + catOpts(of.categoria) + '</select></label>' +
+        '<label class="lbl">Cidade<input class="fld" id="o-cidade" type="text" value="' + esc(of.cidade) + '"></label>' +
+        '<label class="lbl">Telefone<input class="fld" id="o-telefone" type="text" value="' + esc(of.telefone) + '"></label></div>' +
+        (S.ofErr ? '<span class="err" role="alert">' + esc(S.ofErr) + '</span>' : '') +
+        '<div><button class="btn btn1" data-act="saveof">Salvar oficina</button></div></section>';
+      h += searchHtml + '<div id="ofdyn" class="mainc">' + ofDyn(byOf, ofFiltered, od.ofList) + '</div>' + formHtml;
+    }
+
+    h += '</div></main><span class="note">Os cadastros ficam salvos neste navegador. Último backup: ' + esc(fmtStamp(ls.get(KB))) + '.</span></div>';
+    if (S.dlg) h += statusDialog();
+
+    $app.className = 'wrap' + (S.dark ? ' dark' : '');
+    $app.innerHTML = h;
+    S.fresh = '';
+
+    var rf = S.refocus; S.refocus = '';
+    if (rf) { var t0 = document.querySelector(rf); if (t0) t0.focus({ preventScroll: true }); else restoreFocus(fk); } else restoreFocus(fk);
+    var liveMsg = S.tab === 'vist' ? liveRows(V) : ofFiltered.length + ' de ' + S.ofs.length + ' oficinas';
+    if (first) S.live = liveMsg; else announce(liveMsg);
+    if (first) animateIn();
+  }
+
+  function animateIn() {
+    if (reduce) return;
+    var t0 = performance.now();
+    (function tick(now) {
+      var p = Math.min(1, (now - t0) / 1000), k = 1 - Math.pow(1 - p, 3);
+      document.querySelectorAll('.val[data-n]').forEach(function (el) { el.textContent = Math.round(el.dataset.n * k); });
+      if (p < 1) requestAnimationFrame(tick);
+    })(t0);
+  }
+
+  // guarda o que foi digitado nos formulários antes de redesenhar
+  function captureForms() {
+    var g = function (id) { var e = document.getElementById(id); return e ? e.value : null; };
+    if (S.showForm && document.getElementById('f-nome')) {
+      ['nome', 'tipo', 'vistoria', 'prazo', 'regulada', 'veiculo', 'placa', 'ofId', 'status'].forEach(function (k) { var v = g('f-' + k); if (v !== null) S.form[k] = v; });
+    }
+    if (S.tab === 'of' && document.getElementById('o-nome')) {
+      ['nome', 'categoria', 'cidade', 'telefone'].forEach(function (k) { var v = g('o-' + k); if (v !== null) S.ofForm[k] = v; });
+    }
+    if (S.dlg && document.getElementById('st-nome')) S.stForm.nome = g('st-nome');
+  }
+
+  // ---- eventos ----
+  var toggleSel = function (k) { var i = S.fSel.indexOf(k); if (i >= 0) S.fSel.splice(i, 1); else S.fSel.push(k); };
+
+  $app.addEventListener('click', function (e) {
+    captureForms();
+    var closed = false;
+    if ((S.openF || S.openCfg) && !e.target.closest('.pop') && !e.target.closest('[data-act="menu"]') && !e.target.closest('[data-act="cfg"]')) { S.openF = false; S.openCfg = false; closed = true; }
+    var t = e.target.closest('[data-act]');
+    if (!t) { if (closed) render(); return; }
+    var a = t.dataset.act, v = t.dataset.v, id = t.dataset.id;
+    if (t.tagName === 'INPUT' && t.type === 'checkbox') { /* o change abaixo cuida das caixas; evita duplicar */ return; }
+    switch (a) {
+      case 'theme': S.openCfg = false; S.refocus = '[data-act="cfg"]'; S.dark = !S.dark; ls.set(KT, S.dark ? 'dark' : 'light'); break;
+      case 'backup': saveBackup(); return;
+      case 'import': S.openCfg = false; S.refocus = '[data-act="cfg"]'; render(); document.getElementById('imp').click(); return;
+      case 'tab': captureForms(); S.tab = v; S.armed = ''; break;
+      case 'togglesel': toggleSel(v); break;
+      case 'clearsel': S.fSel = []; break;
+      case 'tipo': S.fTipo = v; break;
+      case 'menu': S.openF = !S.openF; S.openCfg = false; S.fresh = S.openF ? 'menu' : ''; if (S.openF) S.refocus = '.pop input'; break;
+      case 'cfg': S.openCfg = !S.openCfg; S.openF = false; S.fresh = S.openCfg ? 'cfg' : ''; if (S.openCfg) S.refocus = '.pop .mitem'; break;
+      case 'dir': S.dir = S.dir === 'asc' ? 'desc' : 'asc'; break;
+      case 'export': exportXlsx(); return;
+      case 'hsort': cycle('sort', 'dir', v); break;
+      case 'ohsort': cycle('ofSort', 'ofDir', v); break;
+      case 'toggleform': S.showForm = !S.showForm; S.formErr = ''; S.form = blank(); break;
+      case 'saverow': saveRow(); break;
+      case 'saveof': saveOf(); break;
+      case 'del':
+        if (S.armed === id) { S.rows = S.rows.filter(function (r) { return r.id !== id; }); S.armed = ''; persist(); } else S.armed = id;
+        break;
+      case 'delof': S.ofs = S.ofs.filter(function (o) { return o.id !== id; }); persist(); break;
+      case 'addstatus': S.openCfg = false; S.dlg = true; S.stErr = ''; S.fresh = 'dlg'; render(); document.getElementById('st-nome').focus(); return;
+      case 'closedlg': S.dlg = false; S.refocus = '[data-act="cfg"]'; break;
+      case 'savestatus': saveStatus(); break;
+      case 'delstatus':
+        if (!S.rows.some(function (r) { return r.status === id; })) { S.statuses = S.statuses.filter(function (s) { return s.key !== id; }); S.fSel = S.fSel.filter(function (k) { return k !== id; }); rebuildST(); persist(); }
+        break;
+    }
+    render();
+  });
+
+  $app.addEventListener('change', function (e) {
+    var t = e.target;
+    if (t.type === 'checkbox' && t.dataset.act) {
+      if (t.dataset.act === 'selall') S.fSel = S.fSel.length === ST.length ? [] : ST.map(function (s) { return s[0]; });
+      else toggleSel(t.dataset.v);
+      return render();
+    }
+    var c = t.dataset.change;
+    if (!c) return;
+    if (c === 'sort') S.sort = t.value;
+    else if (c === 'limit') { S.rowLimit = t.value; ls.set('painel-exibir', t.value); updateRows(); return; }
+    else if (c === 'chartlimit') { S.chartLimit = t.value; ls.set('painel-exibir-grafico', t.value); }
+    else if (c === 'stcor') { S.stForm.cor = +t.value; S.stErr = ''; }
+    else if (c === 'ofcat') { var of = S.ofs.filter(function (o) { return o.id === t.dataset.id; })[0]; if (of) { of.categoria = t.value; persist(); } }
+    else if (c === 'import') { if (t.files && t.files[0]) importBackup(t.files[0]); return; }
+    else {
+      var row = S.rows.filter(function (r) { return r.id === t.dataset.id; })[0];
+      if (!row) return;
+      if (c === 'date') {
+        var key = t.dataset.key;
+        // campo incompleto (o usuário ainda está digitando): espera; a data de vistoria nunca fica vazia
+        if (!t.value && (key === 'vistoria' || document.activeElement === t)) return;
+        row[key] = t.value; persist();
+        var re = t.closest('[role=row]');   // atualiza só o texto relativo, sem recriar o campo
+        if (re) {
+          var v1 = re.querySelector('[data-label="Vistoria"] .rel'); if (v1) v1.textContent = vistRel(row.vistoria);
+          var p1 = re.querySelector('[data-label="Prazo regulagem"] .rel');
+          if (p1) { var pi = prazoInfo(row); p1.setAttribute('style', pi.cls); p1.innerHTML = (pi.late ? '<span class="late-dot"></span>' : '') + pi.text; }
+        }
+        return;
+      }
+      if (c === 'oficina' && t.value) row.ofId = t.value;
+      if (c === 'status') { refreshToday(); row.status = t.value; if (t.value === 'concluido' && !row.regulada) row.regulada = iso(today); }
+      persist();
+    }
+    render();
+  });
+
+  // listas de oficina e de status montadas só quando o select recebe foco ou clique
+  $app.addEventListener('pointerdown', function (e) { if (e.target.dataset && e.target.dataset.lazy) fillLazy(e.target); }, true);
+  $app.addEventListener('focusin', function (e) { if (e.target.dataset && e.target.dataset.lazy) fillLazy(e.target); });
+  // data deixada vazia ao sair do campo: confirma (prazo/regulada) ou restaura (vistoria)
+  $app.addEventListener('focusout', function (e) {
+    var t = e.target;
+    if (!(t.dataset && t.dataset.change === 'date') || t.value) return;
+    var row = S.rows.filter(function (r) { return r.id === t.dataset.id; })[0];
+    if (!row) return;
+    if (t.dataset.key === 'vistoria') t.value = row.vistoria;
+    else if (row[t.dataset.key]) t.dispatchEvent(new Event('change', { bubbles: true }));
+  });
+
+  $app.addEventListener('input', function (e) {
+    if (e.target.dataset.input === 'q') { S.q = e.target.value; clearTimeout(S.qT); S.qT = setTimeout(updateRows, 150); }
+    else if (e.target.dataset.input === 'ofq') { S.ofQ = e.target.value; clearTimeout(S.oT); S.oT = setTimeout(updateOf, 150); }
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && (S.openF || S.openCfg || S.dlg)) {
+      S.refocus = S.dlg || S.openCfg ? '[data-act="cfg"]' : '[data-act="menu"]';
+      S.openF = false; S.openCfg = false; S.dlg = false; render(); return;
+    }
+    var t = e.target;
+    // menu da engrenagem: setas, Home e End
+    if (t.closest && t.closest('.pop[role="menu"]')) {
+      var items = Array.prototype.slice.call(document.querySelectorAll('.pop[role="menu"] [role="menuitem"]')), i = items.indexOf(document.activeElement);
+      if (e.key === 'ArrowDown') { e.preventDefault(); items[(i + 1) % items.length].focus(); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); items[(i - 1 + items.length) % items.length].focus(); }
+      else if (e.key === 'Home') { e.preventDefault(); items[0].focus(); }
+      else if (e.key === 'End') { e.preventDefault(); items[items.length - 1].focus(); }
+    }
+    // abas: setas esquerda e direita
+    if (t.getAttribute && t.getAttribute('role') === 'tab' && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) {
+      e.preventDefault();
+      var next = e.key === 'ArrowRight' ? 'of' : 'vist';
+      if (next !== S.tab) { captureForms(); S.tab = next; S.armed = ''; S.refocus = '#tab-' + next; render(); }
+    }
+  });
+
+  function saveRow() {
+    refreshToday();
+    var f = S.form;
+    if (!f.nome.trim() || !f.veiculo.trim() || !f.placa.trim() || !f.vistoria) { S.formErr = 'Preencha nome, data da vistoria, veículo e placa.'; return; }
+    if (!f.ofId) { S.formErr = 'Selecione a oficina.'; return; }
+    S.rows.push({ id: 'r' + (++seq), nome: f.nome.trim(), tipo: f.tipo, vistoria: f.vistoria, prazo: f.prazo, regulada: f.regulada || (f.status === 'concluido' ? iso(today) : ''), veiculo: f.veiculo.trim(), placa: f.placa.trim().toUpperCase(), ofId: f.ofId, status: f.status });
+    S.showForm = false; S.formErr = ''; S.form = blank(); persist();
+  }
+  function saveOf() {
+    captureForms();
+    var f = S.ofForm;
+    if (!f.nome.trim()) { S.ofErr = 'Informe o nome da oficina.'; return; }
+    if (S.ofs.some(function (o) { return o.nome.toLowerCase() === f.nome.trim().toLowerCase(); })) { S.ofErr = 'Essa oficina já está cadastrada.'; return; }
+    S.ofs.push({ id: 'o' + (++seq), nome: f.nome.trim(), categoria: f.categoria, cidade: f.cidade.trim(), telefone: f.telefone.trim() });
+    S.ofForm = { nome: '', cidade: '', telefone: '', categoria: '' }; S.ofErr = ''; persist();
+    ['o-nome', 'o-cidade', 'o-telefone', 'o-categoria'].forEach(function (id) { var e = document.getElementById(id); if (e) e.value = ''; }); // senão captureForms() restaura o que foi digitado
+  }
+  function saveStatus() {
+    captureForms();
+    var nome = S.stForm.nome.trim();
+    if (!nome) { S.stErr = 'Informe o nome do status.'; return; }
+    var norm = function (s) { return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); };
+    if (ST.some(function (s) { return norm(s[1]) === norm(nome); })) { S.stErr = 'Já existe um status com esse nome.'; return; }
+    var p = PALETA[S.stForm.cor] || PALETA[0];
+    S.statuses.push({ key: 'c' + (++seq), label: nome, light: p[1], dark: p[2] });
+    rebuildST(); S.stForm = { nome: '', cor: S.stForm.cor }; S.stErr = ''; persist();
+    var sn = document.getElementById('st-nome'); if (sn) sn.value = '';
+  }
+
+  function scheduleMidnight() {
+    var n = new Date(), next = new Date(n.getFullYear(), n.getMonth(), n.getDate() + 1, 0, 0, 2);
+    setTimeout(function () { if (refreshToday()) render(); scheduleMidnight(); }, next - n);
+  }
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && refreshToday()) render(); });
+
+  // Se os dados salvos estiverem com defeito, mostra uma saída em vez de uma tela em branco.
+  function showRecovery() {
+    $app.className = 'wrap';
+    $app.innerHTML = '<div class="page"><h1>Não foi possível abrir os dados</h1><span class="sub">Os dados salvos neste navegador estão com defeito. Baixe uma cópia deles antes de recomeçar.</span><div class="hrow"><button class="btn btn2" id="rec-copia">Baixar cópia dos dados</button><button class="btn btn1" id="rec-zerar">Apagar dados salvos e recarregar</button></div></div>';
+    document.getElementById('rec-copia').onclick = function () { saveBlob('dados-salvos-com-defeito.json', new Blob([ls.get(KEY) || '{}'], { type: 'application/json' })); };
+    document.getElementById('rec-zerar').onclick = function () { if (confirm('Apagar os dados salvos neste navegador? Faça a cópia antes.')) { ls.del(KEY); location.reload(); } };
+  }
+  try { render(true); scheduleMidnight(); } catch (err) { showRecovery(); if (window.console) console.error(err); }
+})();
+</script>
+</body>
+</html>
